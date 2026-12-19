@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Menus, dialogs, and sheets open in their own windows, and Android mirrors
+      those for right-to-left text only when the app supports it. Flutter's app
+      template leaves this out. An app can still set its own value.
+    -->
+    <application android:supportsRtl="true" />
+</manifest>
