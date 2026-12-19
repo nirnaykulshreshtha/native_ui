@@ -1,0 +1,23 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - example/build/**
+    - lib/src/bridge/messages.g.dart
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    todo: error
+    missing_return: error
+
+linter:
+  rules:
+    await_only_futures: true
+    comment_references: true
+    unawaited_futures: true
+    use_super_parameters: true
