@@ -3,7 +3,7 @@
 [![pub package](https://img.shields.io/pub/v/native_ui_kit.svg)](https://pub.dev/packages/native_ui_kit)
 
 [pub.dev](https://pub.dev/packages/native_ui_kit) ·
-[Releases](https://github.com/nirnaykulshreshtha/native_ui_kit/tags) ·
+[Releases](https://github.com/nirnaykulshreshtha/native_ui_kit/releases) ·
 [Changelog](https://github.com/nirnaykulshreshtha/native_ui_kit/blob/main/CHANGELOG.md)
 
 Native design-system widgets for Flutter. Each widget is an ordinary Flutter
