@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import '../../bridge/messages.g.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
-import '../actions/native_button_options.dart';
 import '../containers/native_surfaces.dart';
+import '../native_platform_options.dart';
 
 /// Native sheet background behind Flutter content.
 class _SheetSurface extends NativeComponentWidget {
@@ -266,7 +266,7 @@ Future<T?> showNativePopover<T>({
   required WidgetBuilder builder,
   double width = 280,
   EdgeInsetsGeometry padding = const EdgeInsets.all(16),
-  NativeLiquidGlassOptions? glass,
+  NativePopoverIosOptions? ios,
   String barrierLabel = 'Dismiss',
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -281,11 +281,18 @@ Future<T?> showNativePopover<T>({
       barrierLabel: barrierLabel,
       child: SizedBox(
         width: width,
-        child: NativeGlassContainer(
-          padding: padding,
-          glass: glass,
-          child: Builder(builder: builder),
-        ),
+        // Android has no glass, so its popover is a raised Material card.
+        child: isIosTarget
+            ? NativeGlassContainer(
+                padding: padding,
+                glass: ios?.glass,
+                child: Builder(builder: builder),
+              )
+            : NativeCard(
+                style: NativeCardStyle.elevated,
+                padding: padding,
+                child: Builder(builder: builder),
+              ),
       ),
     ),
   );

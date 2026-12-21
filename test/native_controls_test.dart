@@ -137,7 +137,8 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(bridge.allViews, hasLength(32));
+    // Every component but the iOS-only glass surface.
+    expect(bridge.allViews, hasLength(31));
     final covered = bridge.allViews.map((v) => v.config.props.runtimeType);
     expect(covered, containsAll(<Type>[WireToggleProps, WireDateProps]));
   });

@@ -5,6 +5,7 @@ import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../tokens/native_bar_items.dart';
 import '../../tokens/native_tokens.dart';
+import '../native_platform_options.dart';
 
 abstract class _NativeToggle extends NativeComponentWidget {
   const _NativeToggle({super.key, super.testId, super.policy});
@@ -53,7 +54,7 @@ class NativeSwitch extends _NativeToggle {
     super.key,
     required this.value,
     required this.onChanged,
-    this.thumbIcon,
+    this.android,
     this.color,
     this.semanticLabel,
     super.testId,
@@ -66,8 +67,8 @@ class NativeSwitch extends _NativeToggle {
   /// Called with the requested value.
   final ValueChanged<bool>? onChanged;
 
-  /// Icon inside the thumb while on (Android).
-  final NativeIconToken? thumbIcon;
+  /// Thumb icon on Android.
+  final NativeSwitchAndroidOptions? android;
 
   /// Color while on.
   final Color? color;
@@ -80,7 +81,7 @@ class NativeSwitch extends _NativeToggle {
     kind: WireToggleKind.toggle,
     value: value,
     onChanged: onChanged == null ? null : (v) => onChanged!(v ?? false),
-    icon: thumbIcon,
+    icon: isAndroidTarget ? android?.thumbIcon : null,
     color: color,
     semanticLabel: semanticLabel,
     estimate: const Size(64, 48),
@@ -200,7 +201,7 @@ class NativeChip extends NativeComponentWidget {
     this.kind = NativeChipKind.assist,
     this.icon,
     this.selected = false,
-    this.elevated = false,
+    this.android,
     this.color,
     this.onPressed,
     this.onRemoved,
@@ -220,8 +221,8 @@ class NativeChip extends NativeComponentWidget {
   /// Whether a filter or input chip is selected.
   final bool selected;
 
-  /// Raised style (Android).
-  final bool elevated;
+  /// Raised style on Android.
+  final NativeChipAndroidOptions? android;
 
   /// Tint.
   final Color? color;
@@ -241,7 +242,7 @@ class NativeChip extends NativeComponentWidget {
       icon: wireIcon(icon),
       selected: selected,
       removable: onRemoved != null,
-      elevated: elevated,
+      elevated: isAndroidTarget && (android?.elevated ?? false),
       tintArgb: color?.toARGB32(),
     ),
     passive: false,
@@ -290,9 +291,6 @@ enum NativePickerStyle {
   /// Button that opens a menu (`.menu`, exposed dropdown).
   menu,
 
-  /// Spinning wheel (`.wheel`). Android has none, so it shows a snapping list.
-  wheel,
-
   /// Connected segments.
   segmented,
 
@@ -310,6 +308,7 @@ class NativePicker<T> extends NativeComponentWidget {
     required this.onChanged,
     this.label,
     this.style = NativePickerStyle.menu,
+    this.ios,
     super.testId,
     super.policy,
   });
@@ -329,13 +328,19 @@ class NativePicker<T> extends NativeComponentWidget {
   /// Presentation.
   final NativePickerStyle style;
 
+  /// The wheel on iOS.
+  final NativePickerIosOptions? ios;
+
   @override
   Widget build(BuildContext context) {
     final selected = options.indexWhere((o) => o.value == value);
+    final wheel = isIosTarget && (ios?.wheel ?? false);
     return host(
       componentId: NativeComponentIds.picker,
       props: WirePickerProps(
-        kind: WirePickerKind.values.byName(style.name),
+        kind: wheel
+            ? WirePickerKind.wheel
+            : WirePickerKind.values.byName(style.name),
         label: label,
         selectedIndex: selected,
         options: <WireItem>[
@@ -351,7 +356,7 @@ class NativePicker<T> extends NativeComponentWidget {
       ),
       controlled: true,
       passive: false,
-      eager: style == NativePickerStyle.wheel,
+      eager: wheel,
       onEvent: onChanged == null
           ? null
           : (payload) {
@@ -360,14 +365,15 @@ class NativePicker<T> extends NativeComponentWidget {
               if (index < 0 || index >= options.length) return;
               if (options[index].enabled) onChanged!(options[index].value);
             },
-      fillWidth: style != NativePickerStyle.menu,
+      fillWidth: wheel || style != NativePickerStyle.menu,
       stretchWidth: true,
-      estimateSize: (scale) => switch (style) {
-        NativePickerStyle.menu => const Size(200, 56),
-        NativePickerStyle.wheel => const Size(320, 200),
-        NativePickerStyle.segmented => const Size(320, 48),
-        NativePickerStyle.radio => Size(320, options.length * 48 * scale),
-      },
+      estimateSize: (scale) => wheel
+          ? const Size(320, 200)
+          : switch (style) {
+              NativePickerStyle.menu => const Size(200, 56),
+              NativePickerStyle.segmented => const Size(320, 48),
+              NativePickerStyle.radio => Size(320, options.length * 48 * scale),
+            },
       fallback: (_) => fallbackItems(
         labels: options.map((o) => o.label).toList(),
         selectedIndex: selected,

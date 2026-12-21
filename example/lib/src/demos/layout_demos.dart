@@ -37,10 +37,13 @@ final List<CatalogEntry> feedbackEntries = <CatalogEntry>[
     keywords: 'wavy linear circular',
     code: '''NativeProgressIndicator.linear(
   value: downloaded,
-  wavy: true,
+  android: const NativeProgressAndroidOptions(wavy: true),
 )''',
+    iosCode: '''NativeProgressIndicator.linear(value: downloaded)''',
     demo: (d) {
-      final wavy = d.flag('Wavy (Android)', initial: true);
+      final android = isIos
+          ? null
+          : NativeProgressAndroidOptions(wavy: d.flag('Wavy', initial: true));
       final value = d.flag('Known progress', initial: true)
           ? d.choice(
               'Progress',
@@ -52,8 +55,8 @@ final List<CatalogEntry> feedbackEntries = <CatalogEntry>[
       return Column(
         spacing: 32,
         children: <Widget>[
-          NativeProgressIndicator.linear(value: value, wavy: wavy),
-          NativeProgressIndicator.circular(value: value, wavy: wavy),
+          NativeProgressIndicator.linear(value: value, android: android),
+          NativeProgressIndicator.circular(value: value, android: android),
         ],
       );
     },
@@ -189,8 +192,9 @@ final List<CatalogEntry> contentEntries = <CatalogEntry>[
     code: '''const NativeIcon(
   NativeIconToken.favorite,
   size: 32,
-  symbolEffect: NativeSymbolEffect.bounce,
+  ios: NativeIconIosOptions(effect: NativeSymbolEffect.bounce),
 )''',
+    androidCode: '''const NativeIcon(NativeIconToken.favorite, size: 32)''',
     demo: (d) {
       final icon = d.choice(
         'Icon',
@@ -201,15 +205,16 @@ final List<CatalogEntry> contentEntries = <CatalogEntry>[
         icon,
         size: d.size('Size', <double>[24, 48, 96], initial: 48),
         color: d.colors.accent,
-        symbolRenderingMode: d.choice(
-          'Rendering (iOS)',
-          NativeSfSymbolRenderingMode.values,
-          initial: NativeSfSymbolRenderingMode.hierarchical,
-        ),
-        symbolEffect: d.choice(
-          'Animation (iOS 17+)',
-          NativeSymbolEffect.values,
-        ),
+        ios: isIos
+            ? NativeIconIosOptions(
+                renderingMode: d.choice(
+                  'Rendering',
+                  NativeSfSymbolRenderingMode.values,
+                  initial: NativeSfSymbolRenderingMode.hierarchical,
+                ),
+                effect: d.choice('Animation', NativeSymbolEffect.values),
+              )
+            : null,
         semanticLabel: icon.name,
       );
     },
@@ -371,11 +376,10 @@ final List<CatalogEntry> layoutEntries = <CatalogEntry>[
   ),
   CatalogEntry(
     id: 'glass_container',
+    only: TargetPlatform.iOS,
     title: 'Glass Container',
     icon: NativeIconToken.favorite,
-    summary:
-        'Liquid Glass behind any Flutter content. Android has no equivalent, '
-        'so it shows a tonal surface.',
+    summary: 'Liquid Glass behind any Flutter content.',
     ios: 'SwiftUI glassEffect, or a system material before iOS 26',
     android: 'Compose tonal Surface',
     needs: kGlassNeeds,

@@ -5,6 +5,7 @@ import '../../bridge/messages.g.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../tokens/native_bar_items.dart';
+import '../native_platform_options.dart';
 
 /// Shared single-selection behavior of bars, rails, and tabs.
 abstract class _NativeDestinations extends NativeComponentWidget {
@@ -94,14 +95,14 @@ class NativeNavigationBar extends _NativeDestinations {
     required super.selectedIndex,
     required super.onDestinationSelected,
     super.backgroundColor,
-    this.showLabels = true,
+    this.android = const NativeNavigationBarAndroidOptions(),
     super.testId,
     super.policy,
     super.onDiagnostics,
   });
 
-  /// Whether unselected destinations show labels (Android).
-  final bool showLabels;
+  /// Label visibility on Android.
+  final NativeNavigationBarAndroidOptions android;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +112,7 @@ class NativeNavigationBar extends _NativeDestinations {
       kind: WireDestinationsKind.bottomBar,
       estimate: Size(360, height + inset),
       bottomInset: inset,
-      showLabels: showLabels,
+      showLabels: !isAndroidTarget || android.showLabels,
     );
   }
 }
@@ -126,20 +127,20 @@ class NativeTabBar extends _NativeDestinations {
     required super.selectedIndex,
     required super.onDestinationSelected,
     super.backgroundColor,
-    this.scrollable = false,
+    this.android = const NativeTabBarAndroidOptions(),
     super.testId,
     super.policy,
     super.onDiagnostics,
   });
 
-  /// Whether tabs scroll instead of sharing the width (Android).
-  final bool scrollable;
+  /// Scrolling on Android.
+  final NativeTabBarAndroidOptions android;
 
   @override
   Widget build(BuildContext context) => _build(
     kind: WireDestinationsKind.tabs,
     estimate: const Size(360, 48),
-    scrollable: scrollable,
+    scrollable: isAndroidTarget && android.scrollable,
   );
 }
 

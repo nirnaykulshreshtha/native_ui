@@ -5,7 +5,7 @@ import '../../bridge/wire_mapper.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../tokens/native_tokens.dart';
-import '../actions/native_button_options.dart';
+import '../native_platform_options.dart';
 
 /// Semantic text role mapped to SwiftUI text styles and the Material 3 scale.
 enum NativeTextRole {
@@ -148,9 +148,7 @@ class NativeIcon extends NativeComponentWidget {
     super.key,
     this.size = 24,
     this.color,
-    this.symbolRenderingMode,
-    this.symbolWeight,
-    this.symbolEffect = NativeSymbolEffect.none,
+    this.ios,
     this.semanticLabel,
     super.testId,
     super.policy,
@@ -166,20 +164,17 @@ class NativeIcon extends NativeComponentWidget {
   /// Color override.
   final Color? color;
 
-  /// SF Symbol rendering mode (iOS).
-  final NativeSfSymbolRenderingMode? symbolRenderingMode;
-
-  /// SF Symbol weight (iOS).
-  final NativeFontWeight? symbolWeight;
-
-  /// Looping animation (iOS 17+).
-  final NativeSymbolEffect symbolEffect;
+  /// SF Symbol styling on iOS.
+  final NativeIconIosOptions? ios;
 
   /// Accessibility label. Without one the icon is decorative.
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
+    final symbol = isIosTarget ? ios : null;
+    final mode = symbol?.renderingMode;
+    final weight = symbol?.weight;
     return host(
       componentId: NativeComponentIds.icon,
       semanticLabel: semanticLabel,
@@ -187,15 +182,13 @@ class NativeIcon extends NativeComponentWidget {
         icon: WireMapper.mapIcon(icon),
         size: size,
         colorArgb: color?.toARGB32(),
-        symbolRenderingMode: symbolRenderingMode == null
+        symbolRenderingMode: mode == null
             ? null
-            : WireSfSymbolRenderingMode.values.byName(
-                symbolRenderingMode!.name,
-              ),
-        symbolWeight: symbolWeight == null
-            ? null
-            : WireMapper.mapFontWeight(symbolWeight!),
-        effect: WireSymbolEffect.values.byName(symbolEffect.name),
+            : WireSfSymbolRenderingMode.values.byName(mode.name),
+        symbolWeight: weight == null ? null : WireMapper.mapFontWeight(weight),
+        effect: WireSymbolEffect.values.byName(
+          (symbol?.effect ?? NativeSymbolEffect.none).name,
+        ),
       ),
       estimateSize: (_) => Size.square(size),
       fallback: (_) => Semantics(

@@ -9,6 +9,7 @@ import '../containers/native_surfaces.dart';
 import '../foundations/native_foundations.dart';
 import '../foundations/native_rich_text.dart';
 import 'native_button_options.dart';
+import '../native_platform_options.dart';
 
 /// Visual style of a [NativeIconButton].
 enum NativeIconButtonStyle {
@@ -23,12 +24,6 @@ enum NativeIconButtonStyle {
 
   /// Outline.
   outlined,
-
-  /// Liquid Glass (iOS 26+); tonal on Android.
-  glass,
-
-  /// Tinted Liquid Glass (iOS 26+); filled on Android.
-  glassProminent,
 }
 
 /// Icon-only button, optionally a toggle with shape morphing on Android.
@@ -40,7 +35,8 @@ class NativeIconButton extends NativeComponentWidget {
     required this.semanticLabel,
     this.onPressed,
     this.style = NativeIconButtonStyle.plain,
-    this.size = NativeAndroidButtonSize.small,
+    this.ios,
+    this.android = const NativeIconButtonAndroidOptions(),
     this.badge,
     this.color,
     super.testId,
@@ -58,7 +54,8 @@ class NativeIconButton extends NativeComponentWidget {
     required bool this.selected,
     required this.onChanged,
     this.style = NativeIconButtonStyle.tonal,
-    this.size = NativeAndroidButtonSize.small,
+    this.ios,
+    this.android = const NativeIconButtonAndroidOptions(),
     this.color,
     super.testId,
     super.policy,
@@ -86,8 +83,11 @@ class NativeIconButton extends NativeComponentWidget {
   /// Visual style.
   final NativeIconButtonStyle style;
 
-  /// Size tier.
-  final NativeAndroidButtonSize size;
+  /// Liquid Glass style and size on iOS.
+  final NativeIconButtonIosOptions? ios;
+
+  /// Size on Android.
+  final NativeIconButtonAndroidOptions android;
 
   /// Short badge text; empty shows a dot.
   final String? badge;
@@ -102,8 +102,12 @@ class NativeIconButton extends NativeComponentWidget {
     props: WireIconButtonProps(
       icon: wireIcon(icon)!,
       selectedIcon: wireIcon(selectedIcon),
-      style: WireIconButtonStyle.values.byName(style.name),
-      size: WireAndroidButtonSize.values.byName(size.name),
+      style: WireIconButtonStyle.values.byName(
+        (isIosTarget ? ios?.style?.name : null) ?? style.name,
+      ),
+      size: isIosTarget
+          ? wireSizeFromIos(ios?.controlSize)
+          : WireAndroidButtonSize.values.byName(android.size.name),
       selected: selected,
       badge: badge,
       tintArgb: color?.toARGB32(),
@@ -118,7 +122,7 @@ class NativeIconButton extends NativeComponentWidget {
               onChanged?.call(payload.value ?? false);
             }
           },
-    estimateSize: (_) => Size.square(switch (size) {
+    estimateSize: (_) => Size.square(switch (android.size) {
       NativeAndroidButtonSize.large => 96,
       NativeAndroidButtonSize.extraLarge => 136,
       NativeAndroidButtonSize.medium => 56,
@@ -151,9 +155,9 @@ class NativeButtonGroup extends NativeComponentWidget {
   const NativeButtonGroup({
     super.key,
     required this.items,
-    this.size = NativeAndroidButtonSize.small,
+    this.ios,
+    this.android = const NativeButtonGroupAndroidOptions(),
     this.connected = false,
-    this.glass,
     super.testId,
     super.policy,
   }) : selection = NativeGroupSelection.none,
@@ -167,9 +171,9 @@ class NativeButtonGroup extends NativeComponentWidget {
     required this.selected,
     required this.onSelectionChanged,
     this.selection = NativeGroupSelection.single,
-    this.size = NativeAndroidButtonSize.small,
+    this.ios,
+    this.android = const NativeButtonGroupAndroidOptions(),
     this.connected = true,
-    this.glass,
     super.testId,
     super.policy,
   });
@@ -186,14 +190,14 @@ class NativeButtonGroup extends NativeComponentWidget {
   /// Called with the requested selection.
   final ValueChanged<Set<int>>? onSelectionChanged;
 
-  /// Size tier.
-  final NativeAndroidButtonSize size;
+  /// Glass and size on iOS.
+  final NativeButtonGroupIosOptions? ios;
+
+  /// Size on Android.
+  final NativeButtonGroupAndroidOptions android;
 
   /// Whether buttons touch and share outer corners.
   final bool connected;
-
-  /// Glass variant, tint, and touch response (iOS 26+).
-  final NativeLiquidGlassOptions? glass;
 
   void _onEvent(WireEventPayload payload) {
     switch (payload) {
@@ -232,8 +236,10 @@ class NativeButtonGroup extends NativeComponentWidget {
       selected: selected.toList()..sort(),
       selection: WireGroupSelection.values.byName(selection.name),
       connected: connected,
-      size: WireAndroidButtonSize.values.byName(size.name),
-      glass: wireGlass(glass),
+      size: isIosTarget
+          ? wireSizeFromIos(ios?.controlSize)
+          : WireAndroidButtonSize.values.byName(android.size.name),
+      glass: isIosTarget ? wireGlass(ios?.glass) : null,
     ),
     controlled: selection != NativeGroupSelection.none,
     onEvent: _onEvent,
@@ -338,6 +344,7 @@ class NativeMenu extends NativeComponentWidget {
     this.label,
     this.icon,
     this.variant = NativeButtonVariant.tonal,
+    this.ios,
     this.color,
     this.semanticLabel,
     super.testId,
@@ -356,6 +363,9 @@ class NativeMenu extends NativeComponentWidget {
   /// Button style.
   final NativeButtonVariant variant;
 
+  /// Liquid Glass style on iOS.
+  final NativeMenuIosOptions? ios;
+
   /// Button tint.
   final Color? color;
 
@@ -371,7 +381,9 @@ class NativeMenu extends NativeComponentWidget {
       label: label,
       icon: wireIcon(icon),
       items: items.map(wireMenuItem).toList(),
-      variant: WireButtonVariant.values.byName(variant.name),
+      variant: WireButtonVariant.values.byName(
+        (isIosTarget ? ios?.style?.name : null) ?? variant.name,
+      ),
       tintArgb: color?.toARGB32(),
     ),
     onEvent: (payload) {
@@ -394,6 +406,7 @@ class NativeSplitButton extends NativeComponentWidget {
     required this.items,
     this.icon,
     this.variant = NativeButtonVariant.filled,
+    this.ios,
     this.color,
     super.testId,
     super.policy,
@@ -414,6 +427,9 @@ class NativeSplitButton extends NativeComponentWidget {
   /// Button style.
   final NativeButtonVariant variant;
 
+  /// Liquid Glass style on iOS.
+  final NativeMenuIosOptions? ios;
+
   /// Tint.
   final Color? color;
 
@@ -425,7 +441,9 @@ class NativeSplitButton extends NativeComponentWidget {
       label: label,
       icon: wireIcon(icon),
       items: items.map(wireMenuItem).toList(),
-      variant: WireButtonVariant.values.byName(variant.name),
+      variant: WireButtonVariant.values.byName(
+        (isIosTarget ? ios?.style?.name : null) ?? variant.name,
+      ),
       tintArgb: color?.toARGB32(),
     ),
     passive: false,

@@ -74,3 +74,5 @@ export 'src/widgets/overlays/native_messages.dart';
 export 'src/widgets/overlays/native_sheets.dart' hide AnchoredLayout;
 export 'src/widgets/selection/native_date_pickers.dart';
 export 'src/widgets/selection/native_selection.dart';
+export 'src/widgets/native_platform_options.dart'
+    hide isIosTarget, isAndroidTarget, wireSizeFromIos;

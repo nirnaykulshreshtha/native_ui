@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Breaking:** properties that only one platform has moved into `ios:` and `android:` options, including every glass style and the wheel pickers. `NativeGlassContainer` draws no surface on Android. See `docs/adr/0004-platform-only-options.md`.
 - Fixed lists on iOS jumping and flickering while they scroll under the status bar or home indicator.
 - Android lists use Material 3 segmented list items, without disclosure chevrons; checkmark rows show radio buttons.
 - Large app bars on Android now collapse with the finger.

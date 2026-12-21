@@ -23,7 +23,7 @@ final List<CatalogEntry> overlayEntries = <CatalogEntry>[
   ],
 );''',
     demo: (d) {
-      final icon = d.flag('Icon (Android)');
+      final icon = !isIos && d.flag('Icon');
       final button = NativeButton(
         label: 'Delete trip',
         variant: NativeButtonVariant.filled,
@@ -33,7 +33,9 @@ final List<CatalogEntry> overlayEntries = <CatalogEntry>[
             context: d.context,
             title: 'Delete this trip?',
             message: 'This cannot be undone.',
-            icon: icon ? NativeIconToken.delete : null,
+            android: icon
+                ? const NativeDialogAndroidOptions(icon: NativeIconToken.delete)
+                : null,
             actions: const <NativeDialogAction<bool>>[
               NativeDialogAction<bool>(label: 'Cancel', isCancel: true),
               NativeDialogAction<bool>(

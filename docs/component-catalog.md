@@ -13,7 +13,7 @@ This catalog tracks implemented `native_ui` Flutter widgets, their native backin
 - **Cross-Platform Properties:**
   - `label` (`String?`), `icon` (`NativeIconToken?`), `iconPosition` (`leading` | `trailing`)
   - `onPressed` (`VoidCallback?`), `enabled` (`bool`), `loading` (`bool`)
-  - `variant` (`automatic` | `filled` | `tonal` | `elevated` | `outlined` | `text` | `glass` | `glassProminent`)
+  - `variant` (`automatic` | `filled` | `tonal` | `elevated` | `outlined` | `text`). Liquid Glass is an iOS option, not a shared variant.
   - `tintColor` (`Color?`)
   - `semanticLabel`, `semanticHint`, `testId`
   - `policy` (`NativeRenderPolicy`), `fallbackBuilder`, `onDiagnostics`, `gestureRecognizers`, `bridge`
@@ -114,7 +114,7 @@ In the last column, "app" means the app owns the value and passes it back in ([A
 | `NativeCarousel` | `ScrollView`, view-aligned (17+) | Hero, multi-browse, uncontained carousels |
 | `NativeDivider` | Separator color | `HorizontalDivider`, `VerticalDivider` |
 | `NativeCard` | Continuous rounded rectangle | `Surface` in card colors |
-| `NativeGlassContainer` | `.glassEffect` (26+), material before | Tonal `Surface` |
+| `NativeGlassContainer` | `.glassEffect` (26+), material before | No surface: Android has no glass |
 | `NativeSection`, `NativeListTile` | `UITableView` | `ListItem`, `Switch` |
 
 ### Navigation
@@ -152,6 +152,25 @@ In the last column, "app" means the app owns the value and passes it back in ([A
 - **Back.** `NativeAppBar` adds a back button when the page can be popped, and a close button on full-screen pages. Pass a translated `backLabel`; the default is English. `PopScope` can block every way back.
 - **Nested navigators.** Wrap them in Flutter's `NavigatorPopHandler`, as `example/lib/main.dart` does, or the Android back button leaves the app.
 - **Scrolling.** Inside `NativeScaffold`, medium and large app bars collapse and a floating toolbar moves away when the body scrolls.
+- **Platform options.** A property that only one platform has is set through `ios:` or `android:`, and never reaches the other platform.
+
+  | Widget | `ios:` | `android:` |
+  |---|---|---|
+  | `NativeIconButton` | glass style, control size | size |
+  | `NativeButtonGroup` | glass, control size | size |
+  | `NativeMenu`, `NativeSplitButton` | glass style | |
+  | `NativeFloatingToolbar` | glass | vibrant colors |
+  | `NativeSwitch` | | thumb icon |
+  | `NativeChip` | | elevated |
+  | `NativeProgressIndicator` | | wavy |
+  | `NativeNavigationBar` | | labels |
+  | `NativeTabBar` | | scrollable |
+  | `showNativeDialog` | | icon |
+  | `showNativePopover` | glass | |
+  | `NativeIcon` | rendering mode, weight, animation | |
+  | `NativePicker` | wheel | |
+  | `NativeDatePicker` and time, range | wheels | text input |
+
 - **Flutter children.** Cards, glass containers, sheets, and popovers draw a native surface behind a Flutter `child`. The surface ignores touches, so there is no native ripple.
 - **Sizing.** Bars, sections, and fields fill the width and report their height. Other controls use their natural size. A rail needs a bounded height.
 - **Safe areas.** Bars cover the status bar and home indicator themselves. In landscape, put `SafeArea(top: false, bottom: false)` around the pages.

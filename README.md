@@ -121,7 +121,7 @@ NativeTheme(
       label: 'Continue',
       icon: NativeIconToken.arrowForward,
       iconPosition: NativeButtonIconPosition.trailing,
-      variant: NativeButtonVariant.glassProminent,
+      variant: NativeButtonVariant.filled,
       ios: const NativeButtonIosOptions(
         style: NativeIosButtonStyle.glassProminent,
         controlSize: NativeIosControlSize.large,

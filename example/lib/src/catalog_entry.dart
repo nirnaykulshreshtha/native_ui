@@ -1,7 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:native_ui/native_ui.dart';
 
 import 'demo.dart';
+
+/// Whether this device shows the iOS side of the catalog. Each platform sees
+/// only its own options, code, and pages.
+bool get isIos => defaultTargetPlatform == TargetPlatform.iOS;
 
 /// One page of the catalog: a live demo with its code and native mapping.
 @immutable
@@ -19,7 +24,34 @@ class CatalogEntry {
     this.keywords = '',
     this.needs = const <String>['iOS 15+', 'Android 7+'],
     this.edgeToEdge = false,
+    this.only,
+    this.iosCode,
+    this.androidCode,
   });
+
+  /// The only platform that has this page; both when null.
+  final TargetPlatform? only;
+
+  /// Code shown on iOS instead of [code].
+  final String? iosCode;
+
+  /// Code shown on Android instead of [code].
+  final String? androidCode;
+
+  /// Whether this device has the page.
+  bool get available => only == null || only == defaultTargetPlatform;
+
+  /// The code for this platform.
+  String get platformCode => (isIos ? iosCode : androidCode) ?? code;
+
+  /// The OS versions of this platform.
+  List<String> get platformNeeds => <String>[
+    for (final need in needs)
+      if (need.startsWith('Android') || need.startsWith('Wallpaper')
+          ? !isIos
+          : isIos)
+        need,
+  ];
 
   /// Stable ID used in keys.
   final String id;

@@ -367,7 +367,7 @@ void main() {
               label: 'Confirm Glass',
               icon: NativeIconToken.check,
               iconPosition: NativeButtonIconPosition.trailing,
-              variant: NativeButtonVariant.glassProminent,
+              variant: NativeButtonVariant.filled,
               tintColor: const Color(0xFFFF3B30),
               semanticLabel: 'Confirm action',
               semanticHint: 'Double tap to confirm',
@@ -409,7 +409,7 @@ void main() {
         expect(button.label, 'Confirm Glass');
         expect(button.icon, WireIconToken.check);
         expect(button.iconPosition, WireButtonIconPosition.trailing);
-        expect(button.variant, WireButtonVariant.glassProminent);
+        expect(button.variant, WireButtonVariant.filled);
         expect(button.tintColorArgb, const Color(0xFFFF3B30).toARGB32());
         expect(cfg.semanticLabel, 'Confirm action');
         expect(cfg.semanticHint, 'Double tap to confirm');

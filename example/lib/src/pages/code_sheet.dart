@@ -20,10 +20,12 @@ Future<void> showCodeSheet(BuildContext context, CatalogEntry entry) =>
           ),
           NativeSection(
             header: 'Drawn by',
-            footer: entry.needs.join('  •  '),
+            footer: entry.platformNeeds.join('  •  '),
             rows: <NativeListRow>[
-              NativeListRow(title: 'iOS', subtitle: entry.ios),
-              NativeListRow(title: 'Android', subtitle: entry.android),
+              NativeListRow(
+                title: isIos ? 'iOS' : 'Android',
+                subtitle: isIos ? entry.ios : entry.android,
+              ),
             ],
           ),
         ],
@@ -93,7 +95,7 @@ class CodeCard extends StatelessWidget {
                 variant: NativeButtonVariant.text,
                 testId: 'copy_code',
                 onPressed: () {
-                  Clipboard.setData(ClipboardData(text: entry.code));
+                  Clipboard.setData(ClipboardData(text: entry.platformCode));
                   showNativeSnackbar(
                     context: context,
                     message: 'Code copied',
@@ -108,7 +110,7 @@ class CodeCard extends StatelessWidget {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Text.rich(
-                TextSpan(children: _highlight(entry.code, colors)),
+                TextSpan(children: _highlight(entry.platformCode, colors)),
                 style: TextStyle(
                   fontFamily: 'Menlo',
                   fontFamilyFallback: const <String>['monospace'],

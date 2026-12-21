@@ -50,22 +50,13 @@ List<NativeMenuItem> _menu(Demo d) => <NativeMenuItem>[
   ),
 ];
 
-Widget _button(Demo d) {
-  final variant = d.choice(
-    'Variant',
-    NativeButtonVariant.values,
-    initial: NativeButtonVariant.glassProminent,
-  );
-  final icon = d.flag('Icon', initial: true);
-  final trailing = d.flag('Icon after the label');
-  final enabled = d.flag('Enabled', initial: true);
-  final loading = d.flag('Loading');
-  final tinted = d.flag('Pink tint');
-  final fill = d.flag('Full width');
-  d.eventRow();
-
+NativeButtonIosOptions _buttonIos(Demo d, Color? tint) {
   d.group('iOS');
-  final iosStyle = d.choice('Style', NativeIosButtonStyle.values);
+  final iosStyle = d.choice(
+    'Style',
+    NativeIosButtonStyle.values,
+    initial: NativeIosButtonStyle.glassProminent,
+  );
   final glass = d.choice('Glass', NativeLiquidGlassVariant.values);
   final interactive = d.flag('Glass reacts to touch', initial: true);
   final role = d.choice('Role', NativeIosButtonRole.values);
@@ -77,7 +68,26 @@ Widget _button(Demo d) {
   final border = d.choice('Border shape', NativeIosButtonBorderShape.values);
   final sizing = d.choice('Sizing', NativeIosButtonSizing.values);
   final repeat = d.choice('Repeat', NativeIosButtonRepeatBehavior.values);
+  return NativeButtonIosOptions(
+    // Automatic here means: follow the variant.
+    style: iosStyle == NativeIosButtonStyle.automatic ? null : iosStyle,
+    glass: NativeLiquidGlassOptions(
+      variant: glass,
+      tint: tint,
+      interactive: interactive,
+    ),
+    role: role,
+    controlSize: control,
+    borderShape: border,
+    cornerRadius: border == NativeIosButtonBorderShape.roundedRectangle
+        ? 14
+        : null,
+    sizing: sizing,
+    repeatBehavior: repeat,
+  );
+}
 
+NativeButtonAndroidOptions _buttonAndroid(Demo d) {
   d.group('Android');
   final size = d.choice(
     'Size',
@@ -89,8 +99,45 @@ Widget _button(Demo d) {
   final motion = d.choice('Motion', NativeAndroidMotionScheme.values);
   final elevated = d.flag('Extra elevation');
   final outline = d.flag('Thick border');
+  return NativeButtonAndroidOptions(
+    size: size,
+    shape: shape,
+    cornerRadius: shape == NativeAndroidButtonShape.automatic ? null : 18,
+    pressedShape: pressed,
+    pressedCornerRadius: pressed == NativeAndroidButtonShape.automatic
+        ? null
+        : 8,
+    motionScheme: motion,
+    elevation: elevated
+        ? const NativeAndroidButtonElevation(
+            defaultElevation: 6,
+            pressedElevation: 12,
+          )
+        : null,
+    border: outline
+        ? NativeAndroidBorderStroke(width: 2, color: d.colors.accent)
+        : null,
+  );
+}
+
+Widget _button(Demo d) {
+  final variant = d.choice(
+    'Variant',
+    NativeButtonVariant.values,
+    initial: NativeButtonVariant.filled,
+  );
+  final icon = d.flag('Icon', initial: true);
+  final trailing = d.flag('Icon after the label');
+  final enabled = d.flag('Enabled', initial: true);
+  final loading = d.flag('Loading');
+  final tinted = d.flag('Pink tint');
+  final fill = d.flag('Full width');
+  d.eventRow();
 
   final tint = tinted ? const Color(0xFFE91E63) : null;
+  // Declaring a platform's options also adds their rows.
+  final ios = isIos ? _buttonIos(d, tint) : null;
+  final android = isIos ? null : _buttonAndroid(d);
   final button = NativeButton(
     label: 'Continue',
     icon: icon ? NativeIconToken.star : null,
@@ -102,42 +149,8 @@ Widget _button(Demo d) {
     loading: loading,
     tintColor: tint,
     testId: 'demo_button',
-    ios: NativeButtonIosOptions(
-      // Automatic here means: follow the variant.
-      style: iosStyle == NativeIosButtonStyle.automatic ? null : iosStyle,
-      glass: NativeLiquidGlassOptions(
-        variant: glass,
-        tint: tint,
-        interactive: interactive,
-      ),
-      role: role,
-      controlSize: control,
-      borderShape: border,
-      cornerRadius: border == NativeIosButtonBorderShape.roundedRectangle
-          ? 14
-          : null,
-      sizing: sizing,
-      repeatBehavior: repeat,
-    ),
-    android: NativeButtonAndroidOptions(
-      size: size,
-      shape: shape,
-      cornerRadius: shape == NativeAndroidButtonShape.automatic ? null : 18,
-      pressedShape: pressed,
-      pressedCornerRadius: pressed == NativeAndroidButtonShape.automatic
-          ? null
-          : 8,
-      motionScheme: motion,
-      elevation: elevated
-          ? const NativeAndroidButtonElevation(
-              defaultElevation: 6,
-              pressedElevation: 12,
-            )
-          : null,
-      border: outline
-          ? NativeAndroidBorderStroke(width: 2, color: d.colors.accent)
-          : null,
-    ),
+    ios: ios,
+    android: android,
     onDiagnostics: d.model.record,
     onPressed: () {
       final presses = d.value('presses', 0) + 1;
@@ -151,23 +164,43 @@ Widget _button(Demo d) {
   );
 }
 
+/// The iOS choice between a button's own style and Liquid Glass.
+NativeIosGlassStyle? _glassStyle(Demo d) => d.choice<NativeIosGlassStyle?>(
+  'Liquid Glass',
+  const <NativeIosGlassStyle?>[
+    null,
+    NativeIosGlassStyle.glass,
+    NativeIosGlassStyle.glassProminent,
+  ],
+  initial: NativeIosGlassStyle.glass,
+  label: (v) => v?.name ?? 'off',
+);
+
 /// Buttons, groups, menus, and floating actions.
 final List<CatalogEntry> actionEntries = <CatalogEntry>[
   const CatalogEntry(
     id: 'button',
     title: 'Button',
     icon: NativeIconToken.checkCircle,
-    summary: 'Starts an action. Has every glass and expressive property.',
+    summary: 'Starts an action, with every style option of this platform.',
     ios: 'SwiftUI Button with .glass, .glassProminent, or a system style',
     android: 'Compose Button family with expressive sizes and morphing shapes',
     needs: kGlassNeeds,
     keywords: 'liquid glass expressive tint prominent',
     edgeToEdge: true,
     demo: _button,
-    code: '''NativeButton(
+    code: '''NativeButton(label: 'Continue', onPressed: next)''',
+    iosCode: '''NativeButton(
   label: 'Continue',
   icon: NativeIconToken.star,
-  variant: NativeButtonVariant.glassProminent,
+  ios: const NativeButtonIosOptions(
+    style: NativeIosButtonStyle.glassProminent,
+  ),
+  onPressed: next,
+)''',
+    androidCode: '''NativeButton(
+  label: 'Continue',
+  icon: NativeIconToken.star,
   android: const NativeButtonAndroidOptions(
     size: NativeAndroidButtonSize.medium,
     shape: NativeAndroidButtonShape.pill,
@@ -196,13 +229,27 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
       final style = d.choice(
         'Style',
         NativeIconButtonStyle.values,
-        initial: NativeIconButtonStyle.glass,
+        initial: NativeIconButtonStyle.tonal,
       );
-      final size = d.choice(
-        'Size',
-        NativeAndroidButtonSize.values,
-        initial: NativeAndroidButtonSize.small,
-      );
+      final ios = isIos
+          ? NativeIconButtonIosOptions(
+              style: _glassStyle(d),
+              controlSize: d.choice(
+                'Control size',
+                NativeIosControlSize.values,
+                initial: NativeIosControlSize.small,
+              ),
+            )
+          : null;
+      final android = isIos
+          ? const NativeIconButtonAndroidOptions()
+          : NativeIconButtonAndroidOptions(
+              size: d.choice(
+                'Size',
+                NativeAndroidButtonSize.values,
+                initial: NativeAndroidButtonSize.small,
+              ),
+            );
       final badge = d.flag('Badge', initial: true);
       d.eventRow();
       return Backdrop(
@@ -214,7 +261,8 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
               icon: NativeIconToken.notifications,
               semanticLabel: 'Notifications',
               style: style,
-              size: size,
+              ios: ios,
+              android: android,
               badge: badge ? '3' : null,
               onPressed: () => d.event('Notifications'),
             ),
@@ -223,7 +271,8 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
               selectedIcon: NativeIconToken.favorite,
               semanticLabel: 'Favorite',
               style: style,
-              size: size,
+              ios: ios,
+              android: android,
               selected: d.value('favorite', false),
               onChanged: (v) {
                 d.set('favorite', v);
@@ -262,8 +311,8 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
     title: 'Button Group',
     icon: NativeIconToken.list,
     summary:
-        'Related actions side by side. On Android a pressed button squeezes '
-        'its neighbors; on iOS their glass blends.',
+        'Related actions side by side, moving together the way this platform '
+        'does it.',
     ios: 'Glass buttons in one GlassEffectContainer',
     android: 'Compose ButtonGroup or connected ToggleButtons',
     needs: kGlassNeeds,
@@ -330,8 +379,8 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
           NativeButtonVariant.tonal,
           NativeButtonVariant.outlined,
           NativeButtonVariant.elevated,
-          NativeButtonVariant.glass,
         ]),
+        ios: isIos ? NativeMenuIosOptions(style: _glassStyle(d)) : null,
         onPressed: () => d.event('Send'),
         items: _menu(d),
       );
@@ -363,7 +412,7 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
       final menu = d.flag('Action menu');
       final label = d.flag('Label');
       final size = d.choice(
-        'Size (Android)',
+        'Size',
         NativeFabSize.values,
         initial: NativeFabSize.regular,
       );
@@ -425,6 +474,7 @@ final List<CatalogEntry> actionEntries = <CatalogEntry>[
         label: d.flag('Label', initial: true) ? 'Options' : null,
         icon: NativeIconToken.moreVert,
         semanticLabel: 'Options',
+        ios: isIos ? NativeMenuIosOptions(style: _glassStyle(d)) : null,
         items: _menu(d),
       );
       d.eventRow();

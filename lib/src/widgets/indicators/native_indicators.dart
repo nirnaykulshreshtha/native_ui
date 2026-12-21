@@ -4,6 +4,7 @@ import '../../bridge/messages.g.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../tokens/native_tokens.dart';
+import '../native_platform_options.dart';
 
 abstract class _NativeProgress extends NativeComponentWidget {
   const _NativeProgress({
@@ -18,7 +19,7 @@ abstract class _NativeProgress extends NativeComponentWidget {
   /// Indicator color.
   final Color? color;
 
-  /// Track or container color (Android).
+  /// Track or container color.
   final Color? trackColor;
 
   /// Accessibility label.
@@ -102,7 +103,7 @@ class NativeProgressIndicator extends _NativeProgress {
   const NativeProgressIndicator.linear({
     super.key,
     this.value,
-    this.wavy = false,
+    this.android,
     super.color,
     super.trackColor,
     super.semanticLabel,
@@ -114,7 +115,7 @@ class NativeProgressIndicator extends _NativeProgress {
   const NativeProgressIndicator.circular({
     super.key,
     this.value,
-    this.wavy = false,
+    this.android,
     super.color,
     super.trackColor,
     super.semanticLabel,
@@ -127,14 +128,14 @@ class NativeProgressIndicator extends _NativeProgress {
   /// Progress from 0 to 1, or null.
   final double? value;
 
-  /// Expressive wavy shape (Android).
-  final bool wavy;
+  /// Wavy shape on Android.
+  final NativeProgressAndroidOptions? android;
 
   @override
   Widget build(BuildContext context) => _build(
     _kind,
     value: value,
-    wavy: wavy,
+    wavy: isAndroidTarget && (android?.wavy ?? false),
     estimate: _kind == WireProgressKind.linear
         ? const Size(320, 10)
         : const Size.square(48),

@@ -124,8 +124,6 @@ abstract final class WireMapper {
         NativeButtonVariant.elevated => WireButtonVariant.elevated,
         NativeButtonVariant.outlined => WireButtonVariant.outlined,
         NativeButtonVariant.text => WireButtonVariant.text,
-        NativeButtonVariant.glass => WireButtonVariant.glass,
-        NativeButtonVariant.glassProminent => WireButtonVariant.glassProminent,
       },
       loading: loading,
       tintColorArgb: tintColor?.toARGB32(),

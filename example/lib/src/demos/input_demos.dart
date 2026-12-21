@@ -125,7 +125,9 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
       onChanged: d.flag('Enabled', initial: true)
           ? (v) => d.set('on', v)
           : null,
-      thumbIcon: d.flag('Thumb icon (Android)') ? NativeIconToken.check : null,
+      android: !isIos && d.flag('Thumb icon')
+          ? const NativeSwitchAndroidOptions(thumbIcon: NativeIconToken.check)
+          : null,
       color: d.flag('Pink') ? const Color(0xFFE91E63) : null,
       testId: 'demo_switch',
     ),
@@ -195,24 +197,27 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
     id: 'picker',
     title: 'Picker',
     icon: NativeIconToken.chevronDown,
-    summary: 'Picks one option from a menu or a wheel.',
+    summary: 'Picks one option from a list.',
     ios: 'SwiftUI Picker with the menu or wheel style',
-    android: 'Compose ExposedDropdownMenuBox, or a snapping list as a wheel',
+    android: 'Compose ExposedDropdownMenuBox; Android has no wheel',
+    iosCode: '''NativePicker<int>(
+  label: 'Minutes',
+  value: minutes,
+  options: options,
+  ios: const NativePickerIosOptions(wheel: true),
+  onChanged: (v) => setState(() => minutes = v),
+)''',
     keywords: 'dropdown select wheel',
     code: '''NativePicker<int>(
   label: 'Minutes',
   value: minutes,
   options: options,
-  style: NativePickerStyle.wheel,
   onChanged: (v) => setState(() => minutes = v),
 )''',
     demo: (d) => NativePicker<int>(
       label: 'Minutes',
       value: d.value('minutes', 15),
-      style: d.choice('Style', const <NativePickerStyle>[
-        NativePickerStyle.menu,
-        NativePickerStyle.wheel,
-      ]),
+      ios: isIos ? NativePickerIosOptions(wheel: d.flag('Wheel')) : null,
       options: <NativeOption<int>>[
         for (var i = 5; i <= 60; i += 5)
           NativeOption<int>(value: i, label: '$i min'),
@@ -306,7 +311,7 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
     title: 'Date Picker',
     icon: NativeIconToken.calendar,
     summary: 'Picks a day, and a time if you want.',
-    ios: 'SwiftUI DatePicker: compact, graphical, or wheel',
+    ios: 'SwiftUI DatePicker: compact, graphical, or wheels',
     android: 'Compose DatePicker, in a dialog or inline',
     keywords: 'calendar',
     code: '''NativeDatePicker(
@@ -319,6 +324,10 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
       value: d.value('date', DateTime(2027, 3, 14, 9, 30)),
       style: d.choice('Style', NativeDatePickerStyle.values),
       includeTime: d.flag('With time'),
+      ios: isIos ? NativeDatePickerIosOptions(wheel: d.flag('Wheels')) : null,
+      android: isIos
+          ? null
+          : NativeDatePickerAndroidOptions(textInput: d.flag('Text input')),
       onChanged: (v) => d.set('date', v),
     ),
   ),
@@ -360,6 +369,10 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
       label: 'Alarm',
       value: d.value<NativeTime>('time', (hour: 7, minute: 30)),
       style: d.choice('Style', NativeDatePickerStyle.values),
+      ios: isIos ? NativeDatePickerIosOptions(wheel: d.flag('Wheels')) : null,
+      android: isIos
+          ? null
+          : NativeDatePickerAndroidOptions(textInput: d.flag('Text input')),
       onChanged: (v) => d.set('time', v),
     ),
   ),
@@ -378,7 +391,9 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
   onPressed: () => setState(() => vegetarian = !vegetarian),
 )''',
     demo: (d) {
-      final elevated = d.flag('Elevated (Android)');
+      final android = isIos
+          ? null
+          : NativeChipAndroidOptions(elevated: d.flag('Elevated'));
       d.eventRow();
       final selected = d.value('selected', true);
       final removed = d.value('removed', false);
@@ -390,14 +405,14 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
           NativeChip(
             label: 'Directions',
             icon: NativeIconToken.location,
-            elevated: elevated,
+            android: android,
             onPressed: () => d.event('Directions'),
           ),
           NativeChip(
             label: 'Vegetarian',
             kind: NativeChipKind.filter,
             selected: selected,
-            elevated: elevated,
+            android: android,
             onPressed: () => d.set('selected', !selected),
           ),
           if (!removed)
@@ -411,7 +426,7 @@ final List<CatalogEntry> selectionEntries = <CatalogEntry>[
           NativeChip(
             label: 'Sounds good',
             kind: NativeChipKind.suggestion,
-            elevated: elevated,
+            android: android,
             onPressed: () => d.event('Sounds good'),
           ),
         ],

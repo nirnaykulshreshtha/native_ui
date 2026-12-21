@@ -5,8 +5,8 @@ import '../../bridge/messages.g.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../tokens/native_bar_items.dart';
-import '../actions/native_button_options.dart';
 import '../containers/native_surfaces.dart';
+import '../native_platform_options.dart';
 
 void _activate(List<NativeBarItem> items, WireEventPayload payload) {
   if (payload is! WireItemPressedEvent) return;
@@ -28,8 +28,8 @@ class NativeFloatingToolbar extends NativeComponentWidget {
     super.key,
     required this.items,
     this.direction = Axis.horizontal,
-    this.vibrant = false,
-    this.glass,
+    this.ios,
+    this.android = const NativeToolbarAndroidOptions(),
     this.spacing = 8,
     super.testId,
     super.policy,
@@ -42,11 +42,11 @@ class NativeFloatingToolbar extends NativeComponentWidget {
   /// Layout direction.
   final Axis direction;
 
-  /// Uses the vibrant Expressive color set (Android).
-  final bool vibrant;
+  /// Glass on iOS.
+  final NativeToolbarIosOptions? ios;
 
-  /// Glass variant, tint, and touch response (iOS 26+).
-  final NativeLiquidGlassOptions? glass;
+  /// Colors on Android.
+  final NativeToolbarAndroidOptions android;
 
   /// Gap between items. On iOS 26+, glass shapes closer than this blend.
   final double spacing;
@@ -60,10 +60,10 @@ class NativeFloatingToolbar extends NativeComponentWidget {
         kind: WireToolbarKind.floating,
         items: items.map(wireBarItem).toList(),
         vertical: direction == Axis.vertical,
-        vibrant: vibrant,
+        vibrant: isAndroidTarget && android.vibrant,
         spacing: spacing,
         bottomInset: 0,
-        glass: wireGlass(glass),
+        glass: isIosTarget ? wireGlass(ios?.glass) : null,
       ),
       onEvent: (payload) => _activate(items, payload),
       estimateSize: (_) =>

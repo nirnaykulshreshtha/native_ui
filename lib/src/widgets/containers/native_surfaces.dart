@@ -5,6 +5,7 @@ import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../theme/native_theme.dart';
 import '../actions/native_button_options.dart';
+import '../native_platform_options.dart';
 
 /// Visual style of a [NativeCard].
 enum NativeCardStyle {
@@ -76,10 +77,11 @@ class NativeCard extends NativeComponentWidget {
   }
 }
 
-/// Flutter [child] on top of an Apple Liquid Glass surface (iOS 26+).
+/// Flutter [child] on top of an Apple Liquid Glass surface. iOS only.
 ///
-/// Earlier iOS versions use a system material. Android uses a tonal Material
-/// surface, because it has no equivalent of Liquid Glass.
+/// iOS 26 and later draw glass, and earlier versions a system material.
+/// Android has no glass, so there it lays out [child] with [padding] and draws
+/// nothing behind it. Use [NativeCard] for an Android surface.
 class NativeGlassContainer extends NativeComponentWidget {
   /// Creates a glass container.
   const NativeGlassContainer({
@@ -107,6 +109,7 @@ class NativeGlassContainer extends NativeComponentWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isAndroidTarget) return Padding(padding: padding, child: child);
     final surface = host(
       componentId: NativeComponentIds.surface,
       props: WireSurfaceProps(

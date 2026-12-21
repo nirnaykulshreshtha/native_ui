@@ -1,9 +1,6 @@
 package dev.nativeui.native_ui.components
 
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.triStateToggleable
@@ -315,7 +312,8 @@ internal fun NativePickerContent(config: WireViewConfig, props: WirePickerProps,
                 }
             }
         }
-        WirePickerKind.MENU -> {
+        // Android has no wheel picker; its equivalent is the dropdown menu.
+        WirePickerKind.MENU, WirePickerKind.WHEEL -> {
             var expanded by remember { mutableStateOf(false) }
             ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = config.enabled && it }) {
                 OutlinedTextField(
@@ -349,63 +347,6 @@ internal fun NativePickerContent(config: WireViewConfig, props: WirePickerProps,
                             },
                         )
                     }
-                }
-            }
-        }
-        WirePickerKind.WHEEL -> WheelPicker(config, props, selected, onSelect)
-    }
-}
-
-private val wheelRow = 40.dp
-
-/** Android has no wheel picker, so this is a list that snaps to its middle row. */
-@Composable
-private fun WheelPicker(config: WireViewConfig, props: WirePickerProps, selected: Int, onSelect: (Int) -> Unit) {
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = selected.coerceAtLeast(0))
-    val latest by rememberUpdatedState(selected)
-    LaunchedEffect(selected) {
-        if (selected >= 0 && !state.isScrollInProgress && state.firstVisibleItemIndex != selected) {
-            state.animateScrollToItem(selected)
-        }
-    }
-    LaunchedEffect(state) {
-        var moved = false
-        snapshotFlow { state.isScrollInProgress }.collect { scrolling ->
-            if (scrolling) {
-                moved = true
-            } else if (moved) {
-                moved = false
-                if (state.firstVisibleItemIndex != latest) onSelect(state.firstVisibleItemIndex)
-            }
-        }
-    }
-    Box(Modifier.shared(config).fillMaxWidth().height(wheelRow * 5), contentAlignment = Alignment.Center) {
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth().height(wheelRow),
-            content = {},
-        )
-        LazyColumn(
-            state = state,
-            userScrollEnabled = config.enabled,
-            flingBehavior = rememberSnapFlingBehavior(state),
-            contentPadding = PaddingValues(vertical = wheelRow * 2),
-            modifier = Modifier.fillMaxSize().selectableGroup(),
-        ) {
-            items(props.options.size) { index ->
-                val distance = kotlin.math.abs(index - state.firstVisibleItemIndex)
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(wheelRow)
-                        .selectable(index == selected, enabled = config.enabled, role = Role.RadioButton) {
-                            onSelect(index)
-                        }
-                        .alpha((1f - distance * 0.28f).coerceAtLeast(0.3f)),
-                ) {
-                    Text(props.options[index].label.orEmpty(), color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

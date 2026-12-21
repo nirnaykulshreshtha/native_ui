@@ -204,7 +204,11 @@ final List<CatalogEntry> navigationEntries = <CatalogEntry>[
       selectedIndex: d.value('tab', 0),
       onDestinationSelected: (i) => d.set('tab', i),
       destinations: _destinations(badge: d.flag('Badge', initial: true)),
-      showLabels: !d.flag('Label on the selected tab only (Android)'),
+      android: isIos
+          ? const NativeNavigationBarAndroidOptions()
+          : NativeNavigationBarAndroidOptions(
+              showLabels: !d.flag('Label on the selected tab only'),
+            ),
     ),
   ),
   CatalogEntry(
@@ -231,16 +235,16 @@ final List<CatalogEntry> navigationEntries = <CatalogEntry>[
         NativeNavigationDestination(label: 'Week'),
         NativeNavigationDestination(label: 'Month'),
       ],
-      scrollable: d.flag('Scrollable (Android)'),
+      android: isIos
+          ? const NativeTabBarAndroidOptions()
+          : NativeTabBarAndroidOptions(scrollable: d.flag('Scrollable')),
     ),
   ),
   CatalogEntry(
     id: 'navigation_rail',
     title: 'Navigation Rail',
     icon: NativeIconToken.moreVert,
-    summary:
-        'Side navigation for tablets and landscape. iOS has no rail, so it '
-        'shows a vertical glass button group.',
+    summary: 'Side navigation for tablets and landscape.',
     ios: 'Vertical glass buttons in a GlassEffectContainer',
     android: 'Compose NavigationRail',
     needs: kGlassNeeds,
@@ -297,7 +301,16 @@ final List<CatalogEntry> navigationEntries = <CatalogEntry>[
       final toolbar = NativeFloatingToolbar(
         items: _items(d, prominent: d.flag('Prominent Add', initial: true)),
         direction: d.flag('Vertical') ? Axis.vertical : Axis.horizontal,
-        vibrant: d.flag('Vibrant (Android)'),
+        ios: isIos
+            ? NativeToolbarIosOptions(
+                glass: NativeLiquidGlassOptions(
+                  variant: d.choice('Glass', NativeLiquidGlassVariant.values),
+                ),
+              )
+            : null,
+        android: isIos
+            ? const NativeToolbarAndroidOptions()
+            : NativeToolbarAndroidOptions(vibrant: d.flag('Vibrant')),
       );
       d.eventRow();
       return Backdrop(child: toolbar);

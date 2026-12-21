@@ -6,6 +6,7 @@ import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
 import '../../tokens/native_tokens.dart';
 import '../actions/native_actions.dart';
+import '../native_platform_options.dart';
 
 /// One button of a native dialog.
 @immutable
@@ -43,7 +44,7 @@ Future<T?> showNativeDialog<T>({
   required List<NativeDialogAction<T>> actions,
   String? title,
   String? message,
-  NativeIconToken? icon,
+  NativeDialogAndroidOptions? android,
   bool dismissible = true,
 }) => _show<T>(
   context,
@@ -51,7 +52,7 @@ Future<T?> showNativeDialog<T>({
   actions,
   title: title,
   message: message,
-  icon: icon,
+  icon: isAndroidTarget ? android?.icon : null,
   dismissible: dismissible,
 );
 

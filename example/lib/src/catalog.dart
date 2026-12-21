@@ -7,7 +7,7 @@ import 'demos/navigation_demos.dart';
 import 'demos/overlay_demos.dart';
 
 /// Pages of the Components tab.
-final List<CatalogGroup> kComponentGroups = <CatalogGroup>[
+List<CatalogGroup> get kComponentGroups => _onThisPlatform(<CatalogGroup>[
   (title: 'Actions', entries: actionEntries),
   (title: 'Text Input', entries: textInputEntries),
   (title: 'Selection', entries: selectionEntries),
@@ -16,16 +16,24 @@ final List<CatalogGroup> kComponentGroups = <CatalogGroup>[
   (title: 'Layouts', entries: layoutEntries),
   (title: 'Navigation', entries: navigationEntries),
   (title: 'Presentations', entries: overlayEntries),
-];
+]);
 
 /// Pages of the Foundations tab.
-final List<CatalogGroup> kFoundationGroups = <CatalogGroup>[
+List<CatalogGroup> get kFoundationGroups => _onThisPlatform(<CatalogGroup>[
   (title: 'Design Tokens', entries: tokenEntries),
   (title: 'Platform Themes', entries: themeEntries),
-];
+]);
 
 /// Everything, for the search.
 List<CatalogGroup> get kAllGroups => <CatalogGroup>[
   ...kComponentGroups,
   ...kFoundationGroups,
+];
+
+List<CatalogGroup> _onThisPlatform(List<CatalogGroup> groups) => <CatalogGroup>[
+  for (final group in groups)
+    (
+      title: group.title,
+      entries: group.entries.where((entry) => entry.available).toList(),
+    ),
 ];

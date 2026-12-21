@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../bridge/messages.g.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
+import '../native_platform_options.dart';
 
 /// Presentation of a date or time picker.
 enum NativeDatePickerStyle {
@@ -11,9 +12,6 @@ enum NativeDatePickerStyle {
 
   /// Full calendar or clock in place (`.graphical`, `DatePicker`).
   inline,
-
-  /// Spinning wheels on iOS; text entry on Android.
-  wheel,
 }
 
 // The bridge carries wall-clock values, so both sides ignore time zones.
@@ -37,6 +35,8 @@ abstract class _NativeDate extends NativeComponentWidget {
     this.lastDate,
     this.label,
     this.style = NativeDatePickerStyle.compact,
+    this.ios,
+    this.android,
     super.testId,
     super.policy,
   });
@@ -53,6 +53,12 @@ abstract class _NativeDate extends NativeComponentWidget {
   /// Presentation.
   final NativeDatePickerStyle style;
 
+  /// Wheels on iOS.
+  final NativeDatePickerIosOptions? ios;
+
+  /// Text input on Android.
+  final NativeDatePickerAndroidOptions? android;
+
   Widget _build(
     BuildContext context, {
     required WireDateKind kind,
@@ -60,12 +66,18 @@ abstract class _NativeDate extends NativeComponentWidget {
     DateTime? end,
     required void Function(WireDateEvent event)? onEvent,
   }) {
-    final inline = style == NativeDatePickerStyle.inline;
+    // The wire's wheel display is wheels on iOS and text input on Android.
+    final wheel = isIosTarget
+        ? ios?.wheel ?? false
+        : isAndroidTarget && (android?.textInput ?? false);
+    final inline = !wheel && style == NativeDatePickerStyle.inline;
     return host(
       componentId: NativeComponentIds.datePicker,
       props: WireDateProps(
         kind: kind,
-        display: WireDateDisplay.values.byName(style.name),
+        display: wheel
+            ? WireDateDisplay.wheel
+            : WireDateDisplay.values.byName(style.name),
         startMs: start == null ? null : _encode(start),
         endMs: end == null ? null : _encode(end),
         minMs: _encode(firstDate ?? DateTime(1900)),
@@ -75,7 +87,7 @@ abstract class _NativeDate extends NativeComponentWidget {
       ),
       controlled: true,
       passive: false,
-      eager: style == NativeDatePickerStyle.wheel,
+      eager: wheel && isIosTarget,
       onEvent: onEvent == null
           ? null
           : (payload) {
@@ -86,7 +98,7 @@ abstract class _NativeDate extends NativeComponentWidget {
         340,
         inline
             ? 400
-            : style == NativeDatePickerStyle.wheel
+            : wheel && isIosTarget
             ? 216
             : 56,
       ),
@@ -107,6 +119,8 @@ class NativeDatePicker extends _NativeDate {
     super.lastDate,
     super.label,
     super.style,
+    super.ios,
+    super.android,
     super.testId,
     super.policy,
   });
@@ -147,6 +161,8 @@ class NativeDateRangePicker extends _NativeDate {
     super.lastDate,
     super.label,
     super.style,
+    super.ios,
+    super.android,
     super.testId,
     super.policy,
   });
@@ -186,6 +202,8 @@ class NativeTimePicker extends _NativeDate {
     required this.onChanged,
     super.label,
     super.style,
+    super.ios,
+    super.android,
     super.testId,
     super.policy,
   });

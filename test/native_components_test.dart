@@ -101,7 +101,8 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(bridge.allViews, hasLength(14));
+    // The glass container has no native view on Android.
+    expect(bridge.allViews, hasLength(13));
     expect(find.text('Card'), findsOneWidget);
     expect(find.text('Glass'), findsOneWidget);
   });

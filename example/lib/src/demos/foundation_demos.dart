@@ -213,6 +213,7 @@ Text('Saved', style: TextStyle(color: colors.secondaryLabel));''',
 final List<CatalogEntry> themeEntries = <CatalogEntry>[
   CatalogEntry(
     id: 'liquid_glass',
+    only: TargetPlatform.iOS,
     title: 'Liquid Glass',
     icon: NativeIconToken.favoriteOutline,
     summary: 'Glass defaults for the whole app. Other pages change too.',
@@ -262,12 +263,16 @@ final List<CatalogEntry> themeEntries = <CatalogEntry>[
           children: <Widget>[
             NativeButton(
               label: 'Glass',
-              variant: NativeButtonVariant.glass,
+              ios: const NativeButtonIosOptions(
+                style: NativeIosButtonStyle.glass,
+              ),
               onPressed: () {},
             ),
             NativeButton(
               label: 'Prominent glass',
-              variant: NativeButtonVariant.glassProminent,
+              ios: const NativeButtonIosOptions(
+                style: NativeIosButtonStyle.glassProminent,
+              ),
               onPressed: () {},
             ),
             NativeGlassContainer(
@@ -280,6 +285,7 @@ final List<CatalogEntry> themeEntries = <CatalogEntry>[
   ),
   CatalogEntry(
     id: 'expressive',
+    only: TargetPlatform.android,
     title: 'Material 3 Expressive',
     icon: NativeIconToken.star,
     summary: 'Motion and color defaults for the whole app on Android.',

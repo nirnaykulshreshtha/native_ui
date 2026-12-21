@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:native_ui/src/bridge/messages.g.dart';
@@ -58,6 +59,11 @@ Future<void> _selectTab(
   );
   await _settle(tester);
 }
+
+final _bothPlatforms = TargetPlatformVariant(<TargetPlatform>{
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
 
 void main() {
   testWidgets('the app works without a native backend', (tester) async {
@@ -142,19 +148,35 @@ void main() {
   ) async {
     final bridge = await _pumpApp(tester);
     await _tapRow(tester, bridge, 'Button');
-    await _tapRow(tester, bridge, 'Style');
-    await _tapRow(tester, bridge, 'customGlass');
-    expect(
-      _view(bridge, 'demo_button').button.iosOptions!.style,
-      WireIosButtonStyle.customGlass,
-    );
-    await _tapRow(tester, bridge, 'Size');
-    await _tapRow(tester, bridge, 'extraLarge');
-    expect(
-      _view(bridge, 'demo_button').button.androidOptions!.size,
-      WireAndroidButtonSize.extraLarge,
-    );
-  });
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _tapRow(tester, bridge, 'Style');
+      await _tapRow(tester, bridge, 'customGlass');
+      expect(
+        _view(bridge, 'demo_button').button.iosOptions!.style,
+        WireIosButtonStyle.customGlass,
+      );
+    } else {
+      await _tapRow(tester, bridge, 'Size');
+      await _tapRow(tester, bridge, 'extraLarge');
+      expect(
+        _view(bridge, 'demo_button').button.androidOptions!.size,
+        WireAndroidButtonSize.extraLarge,
+      );
+    }
+  }, variant: _bothPlatforms);
+
+  testWidgets('a page shows only the options of its platform', (tester) async {
+    final bridge = await _pumpApp(tester);
+    await _tapRow(tester, bridge, 'Button');
+    final rows = <String>[
+      for (final view in bridge.allViews)
+        if (view.config.props case final WireListSectionProps section)
+          for (final row in section.rows) row.title,
+    ];
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    expect(rows.contains('Glass'), ios);
+    expect(rows.contains('Pressed shape'), !ios);
+  }, variant: _bothPlatforms);
 
   testWidgets('the search filters the catalog', (tester) async {
     final bridge = await _pumpApp(tester);

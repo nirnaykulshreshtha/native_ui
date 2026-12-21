@@ -23,13 +23,6 @@ enum NativeButtonVariant {
 
   /// Low-emphasis borderless text button.
   text,
-
-  /// Liquid Glass button on iOS 26+ (`.glass`), tonal/surface button on Android.
-  glass,
-
-  /// Prominent Liquid Glass button on iOS 26+ (`.glassProminent`), filled
-  /// prominent button on Android.
-  glassProminent,
 }
 
 /// SwiftUI `PrimitiveButtonStyle` options for iOS.
