@@ -160,6 +160,7 @@ class _NativeViewHostState extends State<NativeViewHost>
   ///
   /// iOS shows a new platform view a few frames after Flutter lays it out, so
   /// recreating one on every pass makes it blink. The limit bounds the memory.
+  /// Android is left alone: views kept alive there make scrolling stutter.
   static final Set<_NativeViewHostState> _retained = <_NativeViewHostState>{};
   static const int _maxRetained = 32;
 
@@ -519,6 +520,10 @@ class _NativeViewHostState extends State<NativeViewHost>
     bool hasTightWidth,
   ) {
     if (_disposed) return;
+    // A window is zero sized for a moment at launch, and so is a collapsed
+    // parent. Native rejects a zero bound, so it is sent as no bound.
+    if (maxWidth != null && maxWidth <= 0) maxWidth = null;
+    if (maxHeight != null && maxHeight <= 0) maxHeight = null;
     final tightnessChanged = _hasTightWidth != hasTightWidth;
     _hasTightWidth = hasTightWidth;
     _updateConstraintBounds(maxWidth, maxHeight);

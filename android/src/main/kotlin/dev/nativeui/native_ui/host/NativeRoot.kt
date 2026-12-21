@@ -92,6 +92,9 @@ internal fun NativeRoot(viewState: NativeViewState) {
                 maxConstraintPx != null && constraints.hasBoundedWidth ->
                     maxOf(maxConstraintPx, constraints.maxWidth)
                 maxConstraintPx != null -> maxConstraintPx
+                // Flutter has not sent a bound yet. A component that fills its
+                // width cannot be measured without one: Material bars throw.
+                config.fillWidth && constraints.hasBoundedWidth -> constraints.maxWidth
                 else -> Constraints.Infinity
             }
             val targetMinWidth = if (fillMaxWidth && targetMaxWidth != Constraints.Infinity) {
