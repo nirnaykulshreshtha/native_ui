@@ -7,6 +7,7 @@ import '../catalog_model.dart';
 import '../demo.dart';
 import 'catalog_page.dart';
 import 'demo_page.dart';
+import 'developer_page.dart';
 
 NativeSection _entries(BuildContext context, CatalogGroup group) =>
     NativeSection(
@@ -194,6 +195,18 @@ class SettingsTab extends StatelessWidget {
               trailingText: '${model.diagnostics.length}',
               accessory: NativeListAccessory.disclosure,
               onTap: () => openPage(context, const DiagnosticsPage()),
+            ),
+          ],
+        ),
+        NativeSection(
+          header: 'About',
+          testId: 'settings_about',
+          rows: <NativeListRow>[
+            NativeListRow(
+              title: 'About the developer',
+              icon: NativeIconToken.account,
+              accessory: NativeListAccessory.disclosure,
+              onTap: () => openPage(context, const DeveloperPage()),
             ),
           ],
         ),

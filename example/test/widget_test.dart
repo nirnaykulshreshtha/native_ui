@@ -5,6 +5,7 @@ import 'package:native_ui_kit/src/bridge/messages.g.dart';
 import 'package:native_ui_kit/testing.dart';
 import 'package:native_ui_kit_example/main.dart';
 import 'package:native_ui_kit_example/src/catalog.dart';
+import 'package:native_ui_kit_example/src/pages/developer_page.dart';
 
 /// Runs the frames of a page or sheet transition. Never settles, because
 /// native loading indicators may animate forever.
@@ -224,4 +225,28 @@ void main() {
       await _settle(tester);
     }
   });
+
+  testWidgets('the developer contacts open their links', (tester) async {
+    final opened = <String>[];
+    final original = openExternalLink;
+    openExternalLink = (uri) async {
+      opened.add('$uri');
+      return true;
+    };
+    addTearDown(() => openExternalLink = original);
+
+    final bridge = await _pumpApp(tester);
+    await _selectTab(tester, bridge, 2);
+    await _tapRow(tester, bridge, 'About the developer');
+    for (final title in <String>['Email', 'Phone', 'WhatsApp', 'GitHub']) {
+      await _tapRow(tester, bridge, title);
+    }
+
+    expect(opened, <String>[
+      'mailto:nirnaykulshreshtha@gmail.com',
+      'tel:+919807564282',
+      'https://wa.me/919807564282',
+      'https://github.com/nirnaykulshreshtha',
+    ]);
+  }, variant: _bothPlatforms);
 }
