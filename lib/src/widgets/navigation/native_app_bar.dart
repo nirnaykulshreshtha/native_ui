@@ -80,12 +80,11 @@ class NativeAppBar extends NativeComponentWidget
       variant == NativeAppBarVariant.medium ||
       variant == NativeAppBarVariant.large;
 
-  /// How much shorter a tall bar gets while the body scrolls. On iOS it follows
-  /// the content, like `UINavigationController`; Android animates it.
+  /// How much shorter a tall bar gets while the body scrolls. It follows the
+  /// content, like `UINavigationController` and Material's
+  /// `exitUntilCollapsed` behavior.
   double get collapsibleHeight =>
-      _isTall && defaultTargetPlatform == TargetPlatform.iOS
-      ? preferredSize.height - collapsedHeight
-      : 0;
+      _isTall ? preferredSize.height - collapsedHeight : 0;
 
   static bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 

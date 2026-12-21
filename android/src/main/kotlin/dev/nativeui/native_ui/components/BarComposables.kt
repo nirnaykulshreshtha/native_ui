@@ -1,7 +1,6 @@
 package dev.nativeui.native_ui.components
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.Badge
@@ -43,6 +42,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,13 +106,20 @@ internal fun NativeAppBarContent(props: WireAppBarProps, onPress: (Int) -> Unit)
     // Flutter owns the scrolling, so it only tells the bar whether to collapse.
     val barState = rememberTopAppBarState()
     val tall = props.variant == WireAppBarVariant.MEDIUM || props.variant == WireAppBarVariant.LARGE
-    val collapsed by animateFloatAsState(if (props.scrolled) 1f else 0f, label = "collapse")
-    // Read here, so that every step of the animation runs the effect again.
-    val fraction = collapsed
+    // Flutter shrinks the view as the body scrolls; the bar collapses to fit.
+    val expanded = when (props.variant) {
+        WireAppBarVariant.MEDIUM -> if (props.subtitle == null) 112.dp else 136.dp
+        else -> if (props.subtitle == null) 120.dp else 152.dp
+    }
+    var viewHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val heightOffset = with(density) {
+        if (viewHeight == 0) 0f else (viewHeight - (expanded + props.topInset.dp).toPx()).coerceAtMost(0f)
+    }
     SideEffect {
         barState.contentOffset = if (props.scrolled) -1000f else 0f
         if (tall && barState.heightOffsetLimit.isFinite() && barState.heightOffsetLimit > -10_000f) {
-            barState.heightOffset = barState.heightOffsetLimit * fraction
+            barState.heightOffset = heightOffset.coerceAtLeast(barState.heightOffsetLimit)
         }
     }
     val behavior = if (tall) {
@@ -124,6 +135,11 @@ internal fun NativeAppBarContent(props: WireAppBarProps, onPress: (Int) -> Unit)
     }
     val actions: @Composable RowScope.() -> Unit = {
         props.actions.forEachIndexed { index, item -> BarAction(item) { onPress(index) } }
+    }
+    val track = Modifier.layout { measurable, constraints ->
+        if (tall && constraints.hasBoundedHeight) viewHeight = constraints.maxHeight
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
     }
     when (props.variant) {
         WireAppBarVariant.STANDARD -> {
@@ -152,6 +168,7 @@ internal fun NativeAppBarContent(props: WireAppBarProps, onPress: (Int) -> Unit)
             }
         }
         WireAppBarVariant.MEDIUM -> MediumFlexibleTopAppBar(
+            modifier = track,
             title = title,
             subtitle = subtitle,
             navigationIcon = navigation,
@@ -161,6 +178,7 @@ internal fun NativeAppBarContent(props: WireAppBarProps, onPress: (Int) -> Unit)
             scrollBehavior = behavior,
         )
         WireAppBarVariant.LARGE -> LargeFlexibleTopAppBar(
+            modifier = track,
             title = title,
             subtitle = subtitle,
             navigationIcon = navigation,
