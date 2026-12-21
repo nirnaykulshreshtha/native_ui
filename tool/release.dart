@@ -179,7 +179,7 @@ Future<void> _release(List<String> args) async {
       _git(['commit', '-q', '-m', 'Release $target']);
     }
     // Fails on any warning, including files the checks left modified.
-    await _run('flutter', ['pub', 'publish', '--dry-run']);
+    await _run('dart', ['pub', 'publish', '--dry-run']);
   } catch (_) {
     undo();
     rethrow;
@@ -190,8 +190,9 @@ Future<void> _release(List<String> args) async {
     return;
   }
 
-  // pub shows the file list and asks for confirmation itself.
-  final publish = await Process.start('flutter', [
+  // pub shows the file list and asks for confirmation itself. Use `dart pub`:
+  // `flutter pub publish` pipes pub's input, so the answer never arrives.
+  final publish = await Process.start('dart', [
     'pub',
     'publish',
   ], mode: ProcessStartMode.inheritStdio);

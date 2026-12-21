@@ -23,9 +23,9 @@ file, the README and the changelog heading.
 
 1. Checks the branch, the working tree, `origin/main`, the tag and pub.dev.
 2. Writes the version, then runs `tool/verify_all.sh`.
-3. Commits `Release X.Y.Z` and runs `flutter pub publish --dry-run`, which must
+3. Commits `Release X.Y.Z` and runs `dart pub publish --dry-run`, which must
    pass with no warnings.
-4. Runs `flutter pub publish`. It asks you to confirm.
+4. Runs `dart pub publish`. It asks you to confirm.
 5. Once pub.dev lists the version, tags `vX.Y.Z` and pushes.
 
 ## When something goes wrong
