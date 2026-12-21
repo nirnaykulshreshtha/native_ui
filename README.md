@@ -19,7 +19,7 @@ any Flutter layout, next to ordinary widgets.
 
 | | Version |
 | :--- | :--- |
-| Flutter / Dart | Flutter 3.38+, Dart 3.14.3+ |
+| Flutter / Dart | Flutter 3.50.3+, Dart 3.14.3+ |
 | iOS | Deployment target 15.0. Liquid Glass needs iOS 26; Xcode 27 SDK |
 | Android | `minSdk` 24, Dynamic color on API 31+, Compose BOM 2026.09.00 |
 | Pigeon (dev) | 29.x, used only to regenerate the bridge |
@@ -86,13 +86,9 @@ The same screens from the example app, on an iPhone 14 Pro (iOS) and an Android 
 
 ## Install
 
-The package is not on pub.dev yet. Add it from GitHub:
-
 ```yaml
 dependencies:
-  native_ui_kit:
-    git:
-      url: https://github.com/nirnaykulshreshtha/native_ui_kit
+  native_ui_kit: ^0.1.0
 ```
 
 Then run `flutter pub get`.

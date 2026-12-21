@@ -9,9 +9,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 Native Flutter UI design system library rendering SwiftUI with Apple Liquid Glass on iOS and Jetpack Compose with Material 3 Expressive on Android.
                        DESC
-  s.homepage         = 'https://github.com/nativeui/native_ui_kit'
+  s.homepage         = 'https://github.com/nirnaykulshreshtha/native_ui_kit'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'native_ui_kit' => 'maintainers@nativeui.dev' }
+  s.author           = 'Nirnay Kulshreshtha'
   s.source           = { :path => '.' }
   s.source_files = 'native_ui_kit/Sources/native_ui_kit/**/*'
   s.dependency 'Flutter'
