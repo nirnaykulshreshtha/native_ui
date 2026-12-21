@@ -6,24 +6,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.nativeui.native_ui.bridge.WireListAccessory
@@ -47,20 +48,16 @@ internal fun NativeListSectionContent(
                     .semantics { heading() },
             )
         }
-        // Expressive lists separate rows with small gaps and round the outer corners.
-        Column(verticalArrangement = Arrangement.spacedBy(if (props.inset) 2.dp else 0.dp)) {
+        val choices = props.rows.any { it.accessory == WireListAccessory.CHECKMARK }
+        Column(
+            modifier = if (choices) Modifier.selectableGroup() else Modifier,
+            verticalArrangement = Arrangement.spacedBy(if (props.inset) ListItemDefaults.SegmentedGap else 0.dp),
+        ) {
             props.rows.forEachIndexed { index, row ->
-                val outer = 20.dp
-                val inner = 4.dp
-                val shape = if (props.inset) {
-                    val top = if (index == 0) outer else inner
-                    val bottom = if (index == props.rows.lastIndex) outer else inner
-                    RoundedCornerShape(top, top, bottom, bottom)
+                if (props.inset) {
+                    SegmentedRow(row, index, props.rows.size, { onPress(index) }) { onToggle(index, it) }
                 } else {
-                    RoundedCornerShape(0.dp)
-                }
-                Row(Modifier.clip(shape)) {
-                    SectionRow(row, props.inset, { onPress(index) }) { onToggle(index, it) }
+                    PlainRow(row, { onPress(index) }) { onToggle(index, it) }
                 }
             }
         }
@@ -75,54 +72,129 @@ internal fun NativeListSectionContent(
     }
 }
 
+/** A radio button leads a choice row, unless the row's own icon is already there. */
+private fun leadingSlot(row: WireListRow): (@Composable () -> Unit)? {
+    val icon = row.icon
+    return when {
+        icon != null -> ({ Icon(icon.toImageVector(), contentDescription = null) })
+        row.accessory == WireListAccessory.CHECKMARK -> ({ RadioButton(row.value, null, enabled = row.enabled) })
+        else -> null
+    }
+}
+
+/**
+ * Values, switches, and radio buttons. A disclosure row has no chevron, because
+ * Android lists do not mark rows that open something.
+ */
+private fun trailingSlot(row: WireListRow): (@Composable () -> Unit)? {
+    val toggle = row.accessory == WireListAccessory.TOGGLE
+    val radio = row.accessory == WireListAccessory.CHECKMARK && row.icon != null
+    if (row.trailingText == null && !toggle && !radio) return null
+    return {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            row.trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (toggle) Switch(checked = row.value, onCheckedChange = null, enabled = row.enabled)
+            if (radio) RadioButton(selected = row.value, onClick = null, enabled = row.enabled)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SectionRow(
+private fun SegmentedRow(
     row: WireListRow,
-    inset: Boolean,
+    index: Int,
+    count: Int,
     onPress: () -> Unit,
     onToggle: (Boolean) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val isToggle = row.accessory == WireListAccessory.TOGGLE
+    val shapes = ListItemDefaults.segmentedShapes(index, count)
+    val tint = if (row.destructive) scheme.error else row.iconColorArgb?.toComposeColor()
+    val base = ListItemDefaults.segmentedColors(containerColor = scheme.surfaceContainer)
+    val colors = base.copy(
+        contentColor = if (row.destructive) scheme.error else base.contentColor,
+        leadingContentColor = tint ?: base.leadingContentColor,
+    )
+    val supporting: (@Composable () -> Unit)? = row.subtitle?.let { { Text(it) } }
+    val content: @Composable () -> Unit = { Text(row.title) }
+    when {
+        row.accessory == WireListAccessory.TOGGLE -> SegmentedListItem(
+            checked = row.value,
+            onCheckedChange = onToggle,
+            shapes = shapes,
+            // TalkBack reads the whole row as one switch.
+            modifier = Modifier.semantics { role = Role.Switch },
+            enabled = row.enabled,
+            leadingContent = leadingSlot(row),
+            trailingContent = trailingSlot(row),
+            supportingContent = supporting,
+            colors = colors,
+            content = content,
+        )
+        row.accessory == WireListAccessory.CHECKMARK && row.tappable -> SegmentedListItem(
+            selected = row.value,
+            onClick = onPress,
+            shapes = shapes,
+            modifier = Modifier.semantics { role = Role.RadioButton },
+            enabled = row.enabled,
+            leadingContent = leadingSlot(row),
+            trailingContent = trailingSlot(row),
+            supportingContent = supporting,
+            colors = colors,
+            content = content,
+        )
+        row.tappable -> SegmentedListItem(
+            onClick = onPress,
+            shapes = shapes,
+            enabled = row.enabled,
+            leadingContent = leadingSlot(row),
+            trailingContent = trailingSlot(row),
+            supportingContent = supporting,
+            colors = colors,
+            content = content,
+        )
+        else -> SegmentedListItem(
+            shapes = shapes,
+            modifier = Modifier.alpha(if (row.enabled) 1f else 0.38f),
+            leadingContent = leadingSlot(row),
+            trailingContent = trailingSlot(row),
+            supportingContent = supporting,
+            colors = colors,
+            content = content,
+        )
+    }
+}
+
+/** An edge-to-edge row, outside a segmented group. */
+@Composable
+private fun PlainRow(row: WireListRow, onPress: () -> Unit, onToggle: (Boolean) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     val interaction = when {
-        // The whole row is one switch for TalkBack and touch.
-        isToggle -> Modifier.toggleable(
+        row.accessory == WireListAccessory.TOGGLE -> Modifier.toggleable(
             value = row.value,
             enabled = row.enabled,
             role = Role.Switch,
             onValueChange = onToggle,
         )
+        row.accessory == WireListAccessory.CHECKMARK && row.tappable -> Modifier.selectable(
+            selected = row.value,
+            enabled = row.enabled,
+            role = Role.RadioButton,
+            onClick = onPress,
+        )
         row.tappable -> Modifier.clickable(enabled = row.enabled, role = Role.Button, onClick = onPress)
         else -> Modifier
     }
-    val trailing: (@Composable () -> Unit)? =
-        if (row.trailingText == null && row.accessory == WireListAccessory.NONE) {
-            null
-        } else {
-            {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    row.trailingText?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    when (row.accessory) {
-                        WireListAccessory.NONE -> Unit
-                        WireListAccessory.DISCLOSURE ->
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        WireListAccessory.CHECKMARK ->
-                            if (row.value) Icon(Icons.Filled.Check, contentDescription = null, tint = scheme.primary)
-                        WireListAccessory.TOGGLE ->
-                            Switch(checked = row.value, onCheckedChange = null, enabled = row.enabled)
-                    }
-                }
-            }
-        }
     ListItem(
+        headlineContent = { Text(row.title) },
         supportingContent = row.subtitle?.let { { Text(it) } },
-        leadingContent = row.icon?.let { { Icon(it.toImageVector(), contentDescription = null) } },
-        trailingContent = trailing,
+        leadingContent = leadingSlot(row),
+        trailingContent = trailingSlot(row),
         colors = ListItemDefaults.colors(
-            containerColor = if (inset) scheme.surfaceContainer else scheme.surface,
             headlineColor = if (row.destructive) scheme.error else scheme.onSurface,
             leadingIconColor = when {
                 row.destructive -> scheme.error
@@ -130,7 +202,5 @@ private fun SectionRow(
             },
         ),
         modifier = interaction.alpha(if (row.enabled) 1f else 0.38f),
-    ) {
-        Text(row.title)
-    }
+    )
 }

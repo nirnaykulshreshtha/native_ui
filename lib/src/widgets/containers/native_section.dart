@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../bridge/messages.g.dart';
@@ -11,10 +12,12 @@ enum NativeListAccessory {
   /// Nothing.
   none,
 
-  /// Chevron showing that the row opens something.
+  /// Shows that the row opens something: a chevron on iOS. Android lists have
+  /// no such mark, so the row only responds to the tap there.
   disclosure,
 
-  /// Checkmark while [NativeListRow.value] is true.
+  /// Marks a chosen row while [NativeListRow.value] is true: a checkmark on
+  /// iOS, a radio button on Android.
   checkmark,
 
   /// Native switch bound to [NativeListRow.value].
@@ -117,6 +120,26 @@ class NativeSection extends NativeComponentWidget {
     }
   }
 
+  /// Close to the native height, so the list barely moves once the view has
+  /// measured itself.
+  double _estimatedHeight(double scale) {
+    final android = defaultTargetPlatform == TargetPlatform.android;
+    // Android: Material 3 list item heights, header and footer with their
+    // padding, and the gaps between segmented rows.
+    final (double head, double foot, double one, double two) = android
+        ? (44, 32, 56, 72)
+        : (38, 32, 52, 64);
+    final gaps = android && inset && rows.length > 1
+        ? 2.0 * (rows.length - 1)
+        : 0.0;
+    return rows.fold<double>(
+              (header == null ? 0 : head) + (footer == null ? 0 : foot),
+              (sum, row) => sum + (row.subtitle == null ? one : two),
+            ) *
+            scale.clamp(1, 2) +
+        gaps;
+  }
+
   @override
   Widget build(BuildContext context) {
     return host(
@@ -147,14 +170,7 @@ class NativeSection extends NativeComponentWidget {
       onEvent: _onEvent,
       controlled: true,
       fillWidth: true,
-      estimateSize: (scale) => Size(
-        360,
-        rows.fold<double>(
-              (header == null ? 0 : 38) + (footer == null ? 0 : 32),
-              (sum, row) => sum + (row.subtitle == null ? 52 : 64),
-            ) *
-            scale.clamp(1, 2),
-      ),
+      estimateSize: (scale) => Size(360, _estimatedHeight(scale)),
       fallback: (_) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

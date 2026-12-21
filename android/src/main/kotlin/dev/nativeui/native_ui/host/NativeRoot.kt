@@ -129,6 +129,12 @@ internal fun NativeRoot(viewState: NativeViewState) {
                     placeable.placeRelative(hostWidth - placeable.width, hostHeight - placeable.height)
                     return@layout
                 }
+                // A list grows downwards from the top. Centering it would slide its
+                // rows while the view is still the estimated height.
+                if (props is WireListSectionProps) {
+                    placeable.placeRelative(((hostWidth - placeable.width) / 2).coerceAtLeast(0), 0)
+                    return@layout
+                }
                 // Center when the Flutter parent forces a host larger than the button.
                 placeable.placeRelative(
                     ((hostWidth - placeable.width) / 2).coerceAtLeast(0),
