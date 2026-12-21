@@ -33,7 +33,11 @@ class NativePageRoute<T> extends PageRoute<T> {
 
   @override
   Duration get transitionDuration =>
-      Duration(milliseconds: _isAndroid ? 400 : 420);
+      Duration(milliseconds: _isAndroid ? 350 : 420);
+
+  @override
+  Duration get reverseTransitionDuration =>
+      Duration(milliseconds: _isAndroid ? 300 : 420);
 
   @override
   Widget buildPage(
@@ -231,6 +235,9 @@ class _EdgeSwipeState extends State<_EdgeSwipe> {
   );
 }
 
+/// Material 3's emphasized decelerate curve.
+const Cubic _androidCurve = Cubic(0.05, 0.7, 0.1, 1);
+
 class _AndroidTransition extends StatefulWidget {
   const _AndroidTransition({
     required this.route,
@@ -264,9 +271,24 @@ class _AndroidTransitionState extends State<_AndroidTransition>
     super.dispose();
   }
 
+  /// Whether this page is the one on screen: not in a hidden tab, and with
+  /// nothing above any navigator around it.
+  bool get _onScreen {
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    var navigator = widget.route.navigator;
+    while (navigator != null) {
+      final outer = ModalRoute.of(navigator.context);
+      if (outer == null) return true;
+      if (!outer.isCurrent) return false;
+      navigator = outer.navigator;
+    }
+    return true;
+  }
+
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     if (backEvent.isButtonEvent ||
+        !_onScreen ||
         !widget.route.isCurrent ||
         !widget.route.popGestureEnabled) {
       return false;
@@ -293,22 +315,23 @@ class _AndroidTransitionState extends State<_AndroidTransition>
   @override
   Widget build(BuildContext context) {
     final direction = Directionality.of(context);
+    // Decelerates in both directions: most of the move happens at once.
     final primary = _gesture
         ? widget.animation
         : CurvedAnimation(
             parent: widget.animation,
-            curve: Curves.easeInOutCubicEmphasized,
-            reverseCurve: Curves.easeInOutCubicEmphasized.flipped,
+            curve: _androidCurve,
+            reverseCurve: _androidCurve.flipped,
           );
     final secondary = CurvedAnimation(
       parent: widget.secondaryAnimation,
-      curve: Curves.easeInOutCubicEmphasized,
-      reverseCurve: Curves.easeInOutCubicEmphasized.flipped,
+      curve: _androidCurve,
+      reverseCurve: _androidCurve.flipped,
     );
     return SlideTransition(
       position: Tween<Offset>(
         begin: Offset.zero,
-        end: const Offset(-0.1, 0),
+        end: const Offset(-0.25, 0),
       ).animate(secondary),
       textDirection: direction,
       child: SlideTransition(
@@ -320,9 +343,12 @@ class _AndroidTransitionState extends State<_AndroidTransition>
         ).animate(primary),
         textDirection: direction,
         child: FadeTransition(
+          // A leaving page fades out at the start, so that two pages are
+          // not readable on top of each other for long.
           opacity: CurvedAnimation(
             parent: widget.animation,
             curve: const Interval(0, 0.35),
+            reverseCurve: const Interval(0.65, 1),
           ),
           child: widget.child,
         ),

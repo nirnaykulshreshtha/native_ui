@@ -37,18 +37,13 @@ internal fun NativeDialogContent(config: WireViewConfig, props: WireDialogProps,
                     title = props.title?.let { { Text(it) } },
                     text = props.message?.let { { Text(it) } },
                     confirmButton = {
-                        // Material places the cancel button first.
-                        props.actions.withIndex().sortedByDescending { it.value.isCancel }.forEach { (index, item) ->
-                            TextButton(
-                                onClick = { answer(index) },
-                                enabled = item.enabled,
-                                colors = if (item.destructive) {
-                                    ButtonDefaults.textButtonColors(contentColor = error)
-                                } else {
-                                    ButtonDefaults.textButtonColors()
-                                },
-                            ) { Text(item.title) }
+                        props.actions.forEachIndexed { index, item ->
+                            if (!item.isCancel) DialogAction(item) { answer(index) }
                         }
+                    },
+                    // Material puts this slot before the confirming buttons.
+                    dismissButton = props.actions.indexOfFirst { it.isCancel }.takeIf { it >= 0 }?.let { index ->
+                        { DialogAction(props.actions[index]) { answer(index) } }
                     },
                     properties = DialogProperties(
                         dismissOnBackPress = props.dismissible,
@@ -76,15 +71,20 @@ internal fun NativeDialogContent(config: WireViewConfig, props: WireDialogProps,
                         Text(it, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     props.actions.forEachIndexed { index, item ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
+                        ListItem(
+                            headlineContent = { Text(item.title) },
+                            leadingContent = item.icon?.let { { TokenIcon(it) } },
+                            colors = ListItemDefaults.colors(
+                                containerColor = Color.Transparent,
+                                headlineColor = if (item.destructive) error else MaterialTheme.colorScheme.onSurface,
+                                leadingIconColor = if (item.destructive) error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            modifier = Modifier
                                 .clickable(enabled = item.enabled, role = Role.Button) {
                                     scope.launch { sheet.hide() }.invokeOnCompletion { answer(index) }
                                 }
-                                .alpha(if (item.enabled) 1f else 0.38f)
-                                .padding(horizontal = 24.dp, vertical = 16.dp),
-                        ) { Text(item.title, color = if (item.destructive) error else Color.Unspecified) }
+                                .alpha(if (item.enabled) 1f else 0.38f),
+                        )
                     }
                     Spacer(Modifier.height(16.dp))
                 }
@@ -99,4 +99,17 @@ internal fun NativeDialogContent(config: WireViewConfig, props: WireDialogProps,
             }
         }
     }
+}
+
+@Composable
+private fun DialogAction(item: WireMenuItem, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = item.enabled,
+        colors = if (item.destructive) {
+            ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        } else {
+            ButtonDefaults.textButtonColors()
+        },
+    ) { Text(item.title) }
 }

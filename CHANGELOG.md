@@ -6,6 +6,7 @@
 - Android lists use Material 3 segmented list items, without disclosure chevrons; checkmark rows show radio buttons.
 - Large app bars on Android now collapse with the finger.
 - Fixed native views falling back to placeholders when the window had no size at launch.
+- Fixed the Android back gesture popping pages in hidden tabs or under a sheet.
 - Added icon, toggle, split, and floating action buttons, button groups, menus, and links.
 - Added text fields, search bar, and text editor.
 - Added switch, checkbox, radio group, segmented control, pickers, sliders, stepper, date and time pickers, and chips.
