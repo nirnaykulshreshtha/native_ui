@@ -1,7 +1,7 @@
-name: native_ui
+name: native_ui_kit
 description: Native Flutter UI design system library rendering SwiftUI with Apple Liquid Glass on iOS and Jetpack Compose with Material 3 Expressive on Android.
 version: 0.1.0
-homepage: https://github.com/nativeui/native_ui
+homepage: https://github.com/nativeui/native_ui_kit
 
 environment:
   sdk: ^3.14.3
@@ -22,7 +22,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: dev.nativeui.native_ui
+        package: dev.nativeui.native_ui_kit
         pluginClass: NativeUiPlugin
       ios:
         pluginClass: NativeUiPlugin

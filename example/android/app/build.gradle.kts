@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.nativeui.native_ui_example"
+    namespace = "dev.nativeui.native_ui_kit_example"
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "dev.nativeui.native_ui_example"
+        applicationId = "dev.nativeui.native_ui_kit_example"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = maxOf(flutter.minSdkVersion, 24)

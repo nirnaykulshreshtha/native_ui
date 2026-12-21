@@ -1,5 +1,5 @@
-name: native_ui_example
-description: "Example application for the native_ui Flutter design system plugin."
+name: native_ui_kit_example
+description: "Example application for the native_ui_kit Flutter design system plugin."
 publish_to: 'none'
 
 environment:
@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  native_ui:
+  native_ui_kit:
     path: ../
 
 dev_dependencies:

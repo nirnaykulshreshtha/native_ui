@@ -72,7 +72,7 @@ typedef NativeFallbackBuilder = Widget Function(
   NativeFallbackContext info,
 );
 
-/// Structured diagnostic codes emitted by `native_ui`.
+/// Structured diagnostic codes emitted by `native_ui_kit`.
 enum NativeDiagnosticCode {
   /// Current OS/platform has no registered native backend.
   unsupportedPlatform,
@@ -102,7 +102,7 @@ enum NativeDiagnosticCode {
   measurementFailure,
 }
 
-/// Structured diagnostic payload emitted by `native_ui`.
+/// Structured diagnostic payload emitted by `native_ui_kit`.
 @immutable
 class NativeDiagnostic {
   /// Creates a diagnostic record.
@@ -130,5 +130,5 @@ class NativeDiagnostic {
       'NativeDiagnostic(${code.name}, viewId: $viewId, platform: $platformVersion): $message';
 }
 
-/// Listener receiving structured diagnostics from `native_ui` widgets.
+/// Listener receiving structured diagnostics from `native_ui_kit` widgets.
 typedef NativeDiagnosticsCallback = void Function(NativeDiagnostic diagnostic);

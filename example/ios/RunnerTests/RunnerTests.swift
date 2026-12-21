@@ -1,6 +1,6 @@
 import Testing
 import UIKit
-@testable import native_ui
+@testable import native_ui_kit
 
 @MainActor
 private final class RecordingSwiftEventSink: NativeViewEventSink {

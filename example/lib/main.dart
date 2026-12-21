@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:native_ui/native_ui.dart';
-import 'package:native_ui/testing.dart' show NativeBridgeScope;
+import 'package:native_ui_kit/native_ui_kit.dart';
+import 'package:native_ui_kit/testing.dart' show NativeBridgeScope;
 
 import 'src/catalog_model.dart';
 import 'src/pages/root_tabs.dart';
@@ -13,7 +13,7 @@ void main() {
   runApp(const NativeUiExampleApp());
 }
 
-/// Interactive catalog of every `native_ui` component.
+/// Interactive catalog of every `native_ui_kit` component.
 class NativeUiExampleApp extends StatefulWidget {
   /// Creates the app. Tests pass a fake [bridge].
   const NativeUiExampleApp({super.key, this.bridge});
@@ -60,7 +60,7 @@ class _NativeUiExampleAppState extends State<NativeUiExampleApp> {
   Widget build(BuildContext context) => CatalogScope(
     model: _model,
     child: WidgetsApp(
-      title: 'native_ui',
+      title: 'native_ui_kit',
       color: const Color(0xFF007AFF),
       debugShowCheckedModeBanner: false,
       pageRouteBuilder: <T>(settings, builder) =>

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:native_ui/native_ui.dart';
+import 'package:native_ui_kit/native_ui_kit.dart';
 
 /// Named accent colors offered in Settings.
 const Map<String, Color?> kAccents = <String, Color?>{

@@ -19,7 +19,7 @@ import 'measured_size_cache.dart';
 /// Optional [InheritedWidget] allowing tests to inject a [NativePlatformBridge]
 /// across an entire widget subtree without passing `bridge` on every widget.
 class NativeBridgeScope extends InheritedWidget {
-  /// Provides [bridge] to descendant `native_ui` widgets.
+  /// Provides [bridge] to descendant `native_ui_kit` widgets.
   const NativeBridgeScope({
     super.key,
     required this.bridge,
@@ -702,7 +702,7 @@ class _NativeViewHostState extends State<NativeViewHost>
       case _HostMode.errorActive:
         final diag = _lastError;
         return ColoredBox(
-          key: const ValueKey<String>('native_ui_error'),
+          key: const ValueKey<String>('native_ui_kit_error'),
           color: const Color(0x1AFF3B30),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

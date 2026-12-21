@@ -21,7 +21,7 @@ class NativeSnackbarController {
 }
 
 final Expando<NativeSnackbarController> _visible =
-    Expando<NativeSnackbarController>('native_ui snackbar');
+    Expando<NativeSnackbarController>('native_ui_kit snackbar');
 
 /// Shows a short message near the bottom edge, replacing the previous one.
 ///

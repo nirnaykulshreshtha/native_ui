@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:native_ui/native_ui.dart';
+import 'package:native_ui_kit/native_ui_kit.dart';
 
 import '../catalog_entry.dart';
 

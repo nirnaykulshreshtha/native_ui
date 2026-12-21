@@ -1,14 +1,14 @@
-# AGENTS.md — `native_ui`: Native Design System Library for Flutter (iOS Liquid Glass & Android Material 3 Expressive)
+# AGENTS.md — `native_ui_kit`: Native Design System Library for Flutter (iOS Liquid Glass & Android Material 3 Expressive)
 
 > **Audience:** coding agents, LLMs, maintainers, reviewers and contributors.
 >
-> **Purpose:** this file is the authoritative product and engineering contract for `native_ui`. Read it completely before planning, editing, generating code, changing dependencies or reviewing a pull request. All contributors and agents must follow this architecture and its quality gates.
+> **Purpose:** this file is the authoritative product and engineering contract for `native_ui_kit`. Read it completely before planning, editing, generating code, changing dependencies or reviewing a pull request. All contributors and agents must follow this architecture and its quality gates.
 
 ---
 
 ## 0. Mission & Core Concept
 
-Build a production-grade, idiomatic **Flutter UI Design System library (`native_ui`)** that lets Flutter developers build standard Flutter applications using normal Flutter `Widget`s while rendering each platform's genuine, flagship native design system:
+Build a production-grade, idiomatic **Flutter UI Design System library (`native_ui_kit`)** that lets Flutter developers build standard Flutter applications using normal Flutter `Widget`s while rendering each platform's genuine, flagship native design system:
 
 - **Zero foreign concepts in Dart:** Developers write ordinary Flutter `Widget` trees (`StatelessWidget`, `StatefulWidget`, `BuildContext`, `InheritedWidget` themes, Flutter `Column`/`Row`/`ListView`/`Scaffold`/`Navigator`, standard `Key`s, and regular Dart callbacks). There is **no** parallel non-widget DSL, no custom AST tree wrapper, and no alien app-architecture paradigm.
 - **Genuine SwiftUI + Apple Liquid Glass on iOS:** Every native design element on iOS is rendered by **SwiftUI** (and UIKit integration where system controls require it), with first-class support for **Apple Liquid Glass** (`iOS 26+` `.glassEffect`, `Glass`, `GlassEffectContainer`, `.glass` / `.glassProminent` button styles, Liquid Glass floating tab bars, toolbars, navigation bars, menus, popovers, sheets, and concentric shapes) and **all Liquid Glass & SwiftUI properties**, paired with authentic SwiftUI native behavior on earlier supported iOS versions.
@@ -23,7 +23,7 @@ Build a production-grade, idiomatic **Flutter UI Design System library (`native_
 
 ### Product promise
 
-A Flutter developer imports `native_ui` and composes standard Flutter `Widget`s in their app—using `NativeTheme` for design tokens and placing `NativeButton`, `NativeButtonGroup`, `NativeSplitButton`, `NativeFloatingToolbar`, `NativeSwitch`, `NativeSlider`, `NativeTextField`, `NativeAppBar`, `NativeTabBar`, `NativeLoadingIndicator`, `NativeBottomSheet`, etc. directly inside any Flutter layout. On **iOS**, those elements render natively with **SwiftUI & Liquid Glass** and expose full Liquid Glass customization. On **Android**, they render natively with **Jetpack Compose & Material 3 Expressive** and expose full Material Expressive customization.
+A Flutter developer imports `native_ui_kit` and composes standard Flutter `Widget`s in their app—using `NativeTheme` for design tokens and placing `NativeButton`, `NativeButtonGroup`, `NativeSplitButton`, `NativeFloatingToolbar`, `NativeSwitch`, `NativeSlider`, `NativeTextField`, `NativeAppBar`, `NativeTabBar`, `NativeLoadingIndicator`, `NativeBottomSheet`, etc. directly inside any Flutter layout. On **iOS**, those elements render natively with **SwiftUI & Liquid Glass** and expose full Liquid Glass customization. On **Android**, they render natively with **Jetpack Compose & Material 3 Expressive** and expose full Material Expressive customization.
 
 ### Meaning of “complete”
 
@@ -36,7 +36,7 @@ Never claim full support for a component, property, OS version, or edge case unl
 ## 1. Non-negotiable architectural principles
 
 1. **Standard Flutter `Widget`s only — no foreign concepts.** Public components are genuine Flutter `Widget`s using `BuildContext`, `Key`, `Theme`/`InheritedWidget` (`NativeTheme`), standard Flutter layout constraints, and standard Dart callbacks. Developers never construct a separate serializable node AST or wrap their app in a mandatory non-widget surface.
-2. **Flutter owns app composition, routing, and application state.** Developers compose `native_ui` widgets freely alongside standard Flutter widgets (`Column`, `Row`, `ListView`, `Scaffold`, `Navigator`, `go_router`). Native views own native rendering and transient interaction mechanics, not independent copies of business state.
+2. **Flutter owns app composition, routing, and application state.** Developers compose `native_ui_kit` widgets freely alongside standard Flutter widgets (`Column`, `Row`, `ListView`, `Scaffold`, `Navigator`, `go_router`). Native views own native rendering and transient interaction mechanics, not independent copies of business state.
 3. **Genuine native design-system rendering on Android and iOS.** Android renders via Jetpack Compose (Material 3 & Material 3 Expressive); iOS renders via SwiftUI (with Apple Liquid Glass on iOS 26+ and native SwiftUI on earlier supported versions). Never silently substitute pure-Flutter Material/Cupertino widgets on Android or iOS while claiming native rendering.
 4. **Full design-system property fidelity.** Support the complete native property sets of both ecosystems—every Liquid Glass property on iOS (glass variant, tint, interactive response, shape, morphing container grouping, bar behavior, prominence) and every Material 3 Expressive property on Android (expressive shapes & morphing, `MotionScheme` springs, container/content color roles, expressive typography, connected/split/toolbar/loading configurations).
 5. **Natural Flutter sizing and layout participation.** Native-backed Flutter widgets must support both bounded constraints (`SizedBox`, `Expanded`) and intrinsic/content-measured sizing (`Row`, `Column`, `Wrap`, `Center`) via a loop-safe measurement contract, rather than failing whenever placed in unbounded parent constraints.
@@ -48,7 +48,7 @@ Never claim full support for a component, property, OS version, or edge case unl
 11. **Lifecycle correctness and multi-engine safety.** Rebuilds, route transitions, detach/reattach, hot restart, backgrounding, multi-engine apps, and disposal must never leak views, controllers, callbacks, or compositions.
 12. **Accessibility is part of every component contract.** VoiceOver, TalkBack, Dynamic Type / font scaling, Reduce Transparency (critical for Liquid Glass), Reduce Motion (critical for Material Expressive springs & glass morphing), High Contrast, RTL, and localization are mandatory.
 13. **Transparent capabilities and explicit non-mobile policy.** Expose runtime capability discovery (`LiquidGlass` availability, `Material3Expressive` availability, OS version, component/property support). Keep behavior on unsupported targets (Web/Desktop) and in `flutter test` explicit, predictable, and documented.
-14. **Record architectural decisions.** Add or update an ADR in `docs/adr/` whenever changing a protocol, rendering strategy, dependency baseline, or compatibility contract.
+14. **Record architectural decisions.** Add or update an ADR in `doc/adr/` whenever changing a protocol, rendering strategy, dependency baseline, or compatibility contract.
 
 ---
 
@@ -56,7 +56,7 @@ Never claim full support for a component, property, OS version, or edge case unl
 
 Use these terms consistently in code, documentation, and issues:
 
-- **Design Widget (Component):** A public Flutter `Widget` exported by `native_ui` (for example, `NativeButton`, `NativeFloatingToolbar`, `NativeLoadingIndicator`, `NativeTabBar`, `NativeSlider`).
+- **Design Widget (Component):** A public Flutter `Widget` exported by `native_ui_kit` (for example, `NativeButton`, `NativeFloatingToolbar`, `NativeLoadingIndicator`, `NativeTabBar`, `NativeSlider`).
 - **Native Theme (`NativeTheme` / `NativeThemeData`):** A standard Flutter `InheritedWidget` carrying shared semantic tokens alongside `LiquidGlassThemeData` (iOS) and `MaterialExpressiveThemeData` (Android).
 - **Platform Style / Options:** Strongly typed configuration objects on widgets (e.g., `NativeButtonIosOptions`, `NativeButtonAndroidOptions`, `LiquidGlassStyle`, `MaterialExpressiveStyle`) that expose full platform-specific properties cleanly alongside cross-platform parameters.
 - **Native View Host:** The internal platform view backing a Design Widget or cohesive composite widget (`ComposeView` on Android, `UIHostingController` on iOS). This is an internal implementation mechanism, **not** a user-facing concept.
@@ -84,7 +84,7 @@ Keep one cohesive Flutter plugin repository with clean layer boundaries:
 ├── pubspec.yaml
 ├── analysis_options.yaml
 ├── lib/
-│   ├── native_ui.dart                 # Curated public Flutter widgets, themes, tokens & capabilities
+│   ├── native_ui_kit.dart                 # Curated public Flutter widgets, themes, tokens & capabilities
 │   ├── testing.dart                   # Deterministic test renderer & widget-test helpers
 │   └── src/
 │       ├── theme/                     # NativeTheme, NativeThemeData, LiquidGlassThemeData, MaterialExpressiveThemeData
@@ -105,7 +105,7 @@ Keep one cohesive Flutter plugin repository with clean layer boundaries:
 │       ├── accessibility/             # Semantics mapping & accessibility preferences
 │       └── fallback/                  # Explicit policy & adapters for non-mobile targets / tests
 ├── pigeons/
-│   └── native_ui_api.dart             # Pigeon source of truth (typed per-view bridge)
+│   └── native_ui_kit_api.dart             # Pigeon source of truth (typed per-view bridge)
 ├── android/
 │   └── src/main/kotlin/.../
 │       ├── plugin/                    # Engine attach/detach, ActivityAware, PlatformView factory
@@ -116,7 +116,7 @@ Keep one cohesive Flutter plugin repository with clean layer boundaries:
 │       ├── renderer/                  # Payload validation & capability reporting
 │       └── assets/                    # Asset, Material Symbol/vector, font, bounded image cache
 ├── ios/
-│   └── native_ui/Sources/native_ui/
+│   └── native_ui_kit/Sources/native_ui_kit/
 │       ├── Plugin/                    # Engine registration, UIScene-safe lifecycle, PlatformView factory
 │       ├── Host/                      # Retained UIHostingController, intrinsic sizing, Liquid Glass transparency/compositing
 │       ├── Theme/                     # Liquid Glass modifiers, GlassEffectContainer, environment propagation
@@ -128,7 +128,7 @@ Keep one cohesive Flutter plugin repository with clean layer boundaries:
 ├── integration_test/                  # On-device / simulator end-to-end Flutter + native tests
 ├── example/                           # Standard Flutter showcase app demonstrating all elements & platform properties
 ├── tool/                              # Code generation, verification, and CI scripts
-├── docs/
+├── doc/
 │   ├── architecture.md
 │   ├── component-catalog.md
 │   ├── protocol.md
@@ -154,7 +154,7 @@ Keep one cohesive Flutter plugin repository with clean layer boundaries:
 
 ### 4.1 Zero foreign concepts — idiomatic Flutter `Widget` API
 
-Every public component in `native_ui` is a real Flutter `Widget` (or standard Flutter `showNative*` overlay function). A developer uses `native_ui` exactly like any other Flutter UI library:
+Every public component in `native_ui_kit` is a real Flutter `Widget` (or standard Flutter `showNative*` overlay function). A developer uses `native_ui_kit` exactly like any other Flutter UI library:
 
 ```dart
 NativeTheme(
@@ -190,7 +190,7 @@ NativeTheme(
           value: enabled,
           onChanged: (v) => setState(() => enabled = v),
         ),
-        // Standard Flutter widgets work right next to native_ui widgets:
+        // Standard Flutter widgets work right next to native_ui_kit widgets:
         const Text('Managed seamlessly in Flutter layout'),
       ],
     ),
@@ -206,7 +206,7 @@ NativeTheme(
 )
 ```
 
-*(Illustrative API shape; exact parameter names are defined and frozen per component contract in `docs/component-catalog.md`.)*
+*(Illustrative API shape; exact parameter names are defined and frozen per component contract in `doc/component-catalog.md`.)*
 
 Key developer guarantees:
 - Works inside standard Flutter `Scaffold`, `Column`, `Row`, `Wrap`, `ListView`, `CustomScrollView`, `Stack`, `Navigator`, and `go_router`.
@@ -229,7 +229,7 @@ Under the hood, each native component widget manages a keyed native view instanc
 
 ### 4.3 Intrinsic sizing & Flutter `RenderBox` layout contract
 
-Because developers drop `native_ui` widgets into `Row`, `Column`, `Wrap`, `Center`, `ListTile`, and `AppBar` without wrapping every widget in a fixed `SizedBox`, native-backed widgets **must** measure cleanly:
+Because developers drop `native_ui_kit` widgets into `Row`, `Column`, `Wrap`, `Center`, `ListTile`, and `AppBar` without wrapping every widget in a fixed `SizedBox`, native-backed widgets **must** measure cleanly:
 
 - **Bounded vs. Unbounded constraints:**
   - When Flutter provides tight/bounded dimensions (e.g., `SizedBox(width: 200, height: 48)` or `double.infinity` width inside a `Column`), the native view respects those constraints.
@@ -304,7 +304,7 @@ The Android backend must represent **Google's Jetpack Compose Material 3 & Mater
 
 - **Compose Dependency & Version Strategy:**
   - Pin a stable AndroidX Compose BOM and `androidx.compose.material3:material3` release (such as Material 3 `1.5.0+` / corresponding stable Compose BOM) that publicly ships **Material 3 Expressive** APIs and components (`MaterialExpressiveTheme`, `MotionScheme`, `ButtonGroup`, `SplitButton`, `LoadingIndicator`, `ContainedLoadingIndicator`, `HorizontalFloatingToolbar`, `VerticalFloatingToolbar`, `FloatingActionButtonMenu`, expressive `ButtonDefaults.shapes()`, etc.).
-  - Document the exact pinned BOM, `compileSdk`, Kotlin version, and any `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` usage explicitly in `docs/compatibility.md` and an ADR. Never silently omit Material Expressive features when a supported stable BOM provides them.
+  - Document the exact pinned BOM, `compileSdk`, Kotlin version, and any `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` usage explicitly in `doc/compatibility.md` and an ADR. Never silently omit Material Expressive features when a supported stable BOM provides them.
 
 - **Material 3 Expressive Theme, Motion, Shape & Color Properties:**
   - **`MaterialExpressiveTheme` / `MaterialTheme`:**
@@ -364,7 +364,7 @@ Flutter apps may run multiple Flutter engines or recreate engines on hot restart
      - `android`: e.g., `NativeButtonAndroidOptions` / `MaterialExpressiveStyle` (all Material 3 Expressive sizes, shapes, motion schemes, color roles, and Compose modifiers).
 5. **Cascading `NativeTheme` (`InheritedWidget`):**
    - `NativeTheme` provides app-wide and subtree defaults for shared semantic tokens, `LiquidGlassThemeData` (iOS defaults), and `MaterialExpressiveThemeData` (Android defaults), automatically inheriting brightness/locale/directionality from ambient `Theme`, `MediaQuery`, `Localizations`, and `Directionality` when not explicitly overridden.
-6. **Curated exports:** Public `package:native_ui/native_ui.dart` exports only widgets, themes, tokens, capabilities, diagnostics, and focus/controller helpers—never Pigeon DTOs (`Wire*`), internal view-host classes, or platform-channel internals.
+6. **Curated exports:** Public `package:native_ui_kit/native_ui_kit.dart` exports only widgets, themes, tokens, capabilities, diagnostics, and focus/controller helpers—never Pigeon DTOs (`Wire*`), internal view-host classes, or platform-channel internals.
 
 ### 6.2 Component families to support
 
@@ -381,7 +381,7 @@ Build the catalogue systematically across all native design system families:
 
 ### 6.3 Component contract checklist
 
-Before marking any component complete, define and document all 14 contract items in `docs/component-catalog.md`:
+Before marking any component complete, define and document all 14 contract items in `doc/component-catalog.md`:
 
 1. Public Flutter `Widget` signature and defaults.
 2. Exact native mapping on **iOS (SwiftUI + Liquid Glass)** and **Android (Jetpack Compose + Material 3 Expressive)**.
@@ -444,7 +444,7 @@ Text fields (`NativeTextField`, `NativeSearchBar`, `NativeTextEditor`) require c
 
 ### 8.1 Pigeon contract
 
-- Keep `pigeons/native_ui_api.dart` as the single source of truth with pinned Pigeon version and deterministic codegen in CI.
+- Keep `pigeons/native_ui_kit_api.dart` as the single source of truth with pinned Pigeon version and deterministic codegen in CI.
 - Scope `HostApi` and `FlutterApi` to each engine's `BinaryMessenger`.
 - Organize Pigeon DTOs around **per-view-host component payloads** (e.g., `createOrUpdateView`, `disposeView`, `measureView`, `sendCommand`, `getCapabilities`, and `FlutterApi` `onEvent`, `onMeasuredSizeChanged`, `onDiagnostic`), avoiding recursive arbitrary-depth tree DTOs and avoiding monolithic screen-tree snapshots.
 - Keep payloads bounded and validated at the native boundary (string limits, numeric bounds, valid enum ranges, bounded in-memory image bytes).
@@ -496,7 +496,7 @@ Every design element must expose native platform accessibility semantics and pas
 
 ## 12. Compatibility, Versioning & Capability Discovery
 
-Maintain [`docs/compatibility.md`](docs/compatibility.md) with the exact pinned matrix:
+Maintain [`doc/compatibility.md`](doc/compatibility.md) with the exact pinned matrix:
 - Flutter & Dart SDK versions.
 - Pigeon generator & runtime versions.
 - Android AGP, Gradle, Kotlin, `minSdk`, `compileSdk`, Compose BOM, and `androidx.compose.material3` version (with Material 3 Expressive API inventory and any experimental opt-ins).
@@ -512,7 +512,7 @@ Expose `NativeUiCapabilities.query()` returning:
 
 Because individual/grouped Flutter `Widget`s host native platform views, performance must be actively benchmarked on real Android and iOS hardware (never guessed):
 
-Measure and document in [`docs/performance.md`](docs/performance.md):
+Measure and document in [`doc/performance.md`](doc/performance.md):
 - Single-widget & multi-widget first-frame time (e.g., screen with 1, 5, 15, and 25 native widgets).
 - Intrinsic measurement round-trip latency and layout convergence (must converge in 1 measurement pass without frame jitter).
 - Scrolling frame pacing when native controls appear inside Flutter `ListView` / `CustomScrollView` vs grouped `NativeSection` / `NativeCarousel`.
@@ -554,7 +554,7 @@ Every component must be verified across all applicable layers:
    - Swift unit tests for payload validation, view registry isolation, and state sync.
    - SwiftUI / XCTest UI tests verifying Liquid Glass (iOS 26+) & SwiftUI material fallback (iOS < 26), `UIHostingController` retention & `.clear` transparency, intrinsic `sizeThatFits`, VoiceOver, Reduce Transparency, Reduce Motion, Dynamic Type, and RTL.
 4. **In-repo example & integration app (`example/`):**
-   - Built as a **normal, idiomatic Flutter app** using standard Flutter routing/layouts and `native_ui` widgets—**not** a full-screen custom AST shell.
+   - Built as a **normal, idiomatic Flutter app** using standard Flutter routing/layouts and `native_ui_kit` widgets—**not** a full-screen custom AST shell.
    - Exercises every component family and provides live interactive property inspectors for **iOS Liquid Glass properties** (glass style, prominence, tint, interactivity, container morphing, tab bar behavior) and **Android Material 3 Expressive properties** (shape tokens, motion scheme, color roles, button sizes/groups/split buttons/toolbars/morphing loaders).
    - Must pass `flutter analyze`, `flutter test`, integration tests, and real Android + iOS builds on every major change.
 
@@ -581,7 +581,7 @@ Work in small, verifiable vertical slices across **Dart + Android + iOS + Tests 
 
 ### Before changing code
 
-1. Read this entire `AGENTS.md` and inspect the current repo tree and docs (`docs/component-catalog.md`, `docs/compatibility.md`, `docs/protocol.md`, `docs/adr/`).
+1. Read this entire `AGENTS.md` and inspect the current repo tree and docs (`doc/component-catalog.md`, `doc/compatibility.md`, `doc/protocol.md`, `doc/adr/`).
 2. Verify official Flutter, Android Jetpack Compose Material 3 Expressive, and Apple SwiftUI Liquid Glass documentation rather than guessing APIs from memory.
 3. Identify all affected layers (Dart widget/theme API, Pigeon bridge, Android Compose, iOS SwiftUI, tests, `example/`, docs) and work in vertical cross-platform slices.
 
@@ -621,7 +621,7 @@ Reject any change that:
 
 ## 18. Documentation & Official References
 
-Keep repository docs synchronized with implementation (`README.md`, `docs/architecture.md`, `docs/component-catalog.md`, `docs/protocol.md`, `docs/compatibility.md`, `docs/performance.md`, `docs/accessibility.md`, `docs/troubleshooting.md`, `docs/adr/`).
+Keep repository docs synchronized with implementation (`README.md`, `doc/architecture.md`, `doc/component-catalog.md`, `doc/protocol.md`, `doc/compatibility.md`, `doc/performance.md`, `doc/accessibility.md`, `doc/troubleshooting.md`, `doc/adr/`).
 
 ### Official references (authoritative over recollection)
 

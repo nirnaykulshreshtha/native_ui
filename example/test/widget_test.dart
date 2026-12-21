@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:native_ui/src/bridge/messages.g.dart';
-import 'package:native_ui/testing.dart';
-import 'package:native_ui_example/main.dart';
-import 'package:native_ui_example/src/catalog.dart';
+import 'package:native_ui_kit/src/bridge/messages.g.dart';
+import 'package:native_ui_kit/testing.dart';
+import 'package:native_ui_kit_example/main.dart';
+import 'package:native_ui_kit_example/src/catalog.dart';
 
 /// Runs the frames of a page or sheet transition. Never settles, because
 /// native loading indicators may animate forever.

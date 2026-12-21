@@ -1,4 +1,4 @@
-# native_ui
+# native_ui_kit
 
 Native design-system widgets for Flutter. Each widget is an ordinary Flutter
 `Widget`, and it is drawn by the platform's own toolkit:
@@ -25,63 +25,63 @@ any Flutter layout, next to ordinary widgets.
 | Pigeon (dev) | 29.x, used only to regenerate the bridge |
 
 Platforms outside iOS and Android (web, desktop) get an explicit fallback or a
-diagnostic, never a fake native view. See `docs/compatibility.md`.
+diagnostic, never a fake native view. See `doc/compatibility.md`.
 
 ## Screenshots
 
-The same screens from the example app, on an iPhone 14 Pro (iOS) and an Android 14 emulator. Each component is drawn by its platform's own toolkit, so the two sides differ on purpose. Status bars are cropped. Individual images are in [`docs/screenshots/ios`](docs/screenshots/ios) and [`docs/screenshots/android`](docs/screenshots/android).
+The same screens from the example app, on an iPhone 14 Pro (iOS) and an Android 14 emulator. Each component is drawn by its platform's own toolkit, so the two sides differ on purpose. Status bars are cropped. Individual images are in [`doc/screenshots/ios`](doc/screenshots/ios) and [`doc/screenshots/android`](doc/screenshots/android).
 
 ### Button
 
-![Button on iOS and Android](docs/screenshots/compare-button.png)
+![Button on iOS and Android](doc/screenshots/compare-button.png)
 
 ### Switch
 
-![Switch on iOS and Android](docs/screenshots/compare-switch.png)
+![Switch on iOS and Android](doc/screenshots/compare-switch.png)
 
 ### Slider
 
-![Slider on iOS and Android](docs/screenshots/compare-slider.png)
+![Slider on iOS and Android](doc/screenshots/compare-slider.png)
 
 ### List
 
-![List on iOS and Android](docs/screenshots/compare-list.png)
+![List on iOS and Android](doc/screenshots/compare-list.png)
 
 ### App Bar
 
-![App Bar on iOS and Android](docs/screenshots/compare-app_bar.png)
+![App Bar on iOS and Android](doc/screenshots/compare-app_bar.png)
 
 ### Scaffold
 
-![Scaffold on iOS and Android](docs/screenshots/compare-scaffold.png)
+![Scaffold on iOS and Android](doc/screenshots/compare-scaffold.png)
 
 ### Bottom Navigation
 
-![Bottom Navigation on iOS and Android](docs/screenshots/compare-navigation_bar.png)
+![Bottom Navigation on iOS and Android](doc/screenshots/compare-navigation_bar.png)
 
 ### Date Range Picker
 
-![Date Range Picker on iOS and Android](docs/screenshots/compare-date_range.png)
+![Date Range Picker on iOS and Android](doc/screenshots/compare-date_range.png)
 
 ### Chip
 
-![Chip on iOS and Android](docs/screenshots/compare-chip.png)
+![Chip on iOS and Android](doc/screenshots/compare-chip.png)
 
 ### Text Field
 
-![Text Field on iOS and Android](docs/screenshots/compare-text_field.png)
+![Text Field on iOS and Android](doc/screenshots/compare-text_field.png)
 
 ### Dialog
 
-![Dialog on iOS and Android](docs/screenshots/compare-o_dialog.png)
+![Dialog on iOS and Android](doc/screenshots/compare-o_dialog.png)
 
 ### Bottom Sheet
 
-![Bottom Sheet on iOS and Android](docs/screenshots/compare-o_sheet.png)
+![Bottom Sheet on iOS and Android](doc/screenshots/compare-o_sheet.png)
 
 ### Snackbar
 
-![Snackbar on iOS and Android](docs/screenshots/compare-o_snack.png)
+![Snackbar on iOS and Android](doc/screenshots/compare-o_snack.png)
 
 
 ## Install
@@ -90,9 +90,9 @@ The package is not on pub.dev yet. Add it from GitHub:
 
 ```yaml
 dependencies:
-  native_ui:
+  native_ui_kit:
     git:
-      url: https://github.com/nirnaykulshreshtha/native_ui
+      url: https://github.com/nirnaykulshreshtha/native_ui_kit
 ```
 
 Then run `flutter pub get`.
@@ -101,7 +101,7 @@ Then run `flutter pub get`.
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:native_ui/native_ui.dart';
+import 'package:native_ui_kit/native_ui_kit.dart';
 
 NativeTheme(
   data: const NativeThemeData(
@@ -205,7 +205,7 @@ with `NativeRenderPolicy`.
 Widget tests have no native views. Wrap the tree in a `FakeNativeBridge`:
 
 ```dart
-import 'package:native_ui/testing.dart';
+import 'package:native_ui_kit/testing.dart';
 
 await tester.pumpWidget(
   NativeBridgeScope(
@@ -232,7 +232,7 @@ team set, so the first build needs one.
 
 ## Repository layout
 
-- `lib/`: the public API (`lib/native_ui.dart`), the widgets, and the test
+- `lib/`: the public API (`lib/native_ui_kit.dart`), the widgets, and the test
   helpers (`lib/testing.dart`).
 - `pigeons/`: the typed bridge, the single source of the Dart, Kotlin and Swift
   message types. Regenerate with `tool/generate_pigeon.sh`. Never edit the
@@ -240,22 +240,22 @@ team set, so the first build needs one.
 - `ios/`: the Swift plugin, SwiftUI views and Swift tests.
 - `android/`: the Kotlin plugin, Compose views and Kotlin tests.
 - `example/`: the catalogue app.
-- `docs/`: architecture, component catalog, protocol, compatibility,
+- `doc/`: architecture, component catalog, protocol, compatibility,
   accessibility, performance, troubleshooting, and the decision records in
-  `docs/adr/`.
+  `doc/adr/`.
 
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md): the design and engineering contract.
-- [`docs/architecture.md`](docs/architecture.md): how the native host works and
+- [`doc/architecture.md`](doc/architecture.md): how the native host works and
   how to add a component.
-- [`docs/component-catalog.md`](docs/component-catalog.md): components and the
+- [`doc/component-catalog.md`](doc/component-catalog.md): components and the
   options for each platform.
-- [`docs/compatibility.md`](docs/compatibility.md): versions, OS gates, and what
+- [`doc/compatibility.md`](doc/compatibility.md): versions, OS gates, and what
   has been verified on which device.
-- [`docs/accessibility.md`](docs/accessibility.md),
-  [`docs/performance.md`](docs/performance.md),
-  [`docs/troubleshooting.md`](docs/troubleshooting.md).
+- [`doc/accessibility.md`](doc/accessibility.md),
+  [`doc/performance.md`](doc/performance.md),
+  [`doc/troubleshooting.md`](doc/troubleshooting.md).
 
 ## Verification
 
@@ -266,5 +266,5 @@ Kotlin tests, and builds the iOS plugin with its Swift tests:
 ./tool/verify_all.sh
 ```
 
-Some checks need a device. See `docs/compatibility.md` for what has run on a
+Some checks need a device. See `doc/compatibility.md` for what has run on a
 real iPhone and an Android emulator, and what has not.

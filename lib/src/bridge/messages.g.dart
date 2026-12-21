@@ -5152,7 +5152,7 @@ class NativeUiHostApi {
 
   Future<WireCapabilities> getCapabilities() async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.native_ui.NativeUiHostApi.getCapabilities$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.native_ui_kit.NativeUiHostApi.getCapabilities$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -5170,7 +5170,7 @@ class NativeUiHostApi {
 
   Future<WireColors> getColors(WireThemeContext theme) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.native_ui.NativeUiHostApi.getColors$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.native_ui_kit.NativeUiHostApi.getColors$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -5190,7 +5190,7 @@ class NativeUiHostApi {
 
   Future<WireApplyResult> createOrUpdateView(WireViewConfig config) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.native_ui.NativeUiHostApi.createOrUpdateView$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.native_ui_kit.NativeUiHostApi.createOrUpdateView$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -5216,7 +5216,7 @@ class NativeUiHostApi {
     double? maxHeight,
   ) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.native_ui.NativeUiHostApi.updateViewConstraints$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.native_ui_kit.NativeUiHostApi.updateViewConstraints$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -5235,7 +5235,7 @@ class NativeUiHostApi {
 
   Future<void> disposeView(String viewId) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.native_ui.NativeUiHostApi.disposeView$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.native_ui_kit.NativeUiHostApi.disposeView$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -5278,7 +5278,7 @@ abstract class NativeUiFlutterApi {
         : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.native_ui.NativeUiFlutterApi.onViewEvent$messageChannelSuffix',
+        'dev.flutter.pigeon.native_ui_kit.NativeUiFlutterApi.onViewEvent$messageChannelSuffix',
         pigeonChannelCodec,
         binaryMessenger: binaryMessenger,
       );
@@ -5303,7 +5303,7 @@ abstract class NativeUiFlutterApi {
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.native_ui.NativeUiFlutterApi.onMeasuredSizeChanged$messageChannelSuffix',
+        'dev.flutter.pigeon.native_ui_kit.NativeUiFlutterApi.onMeasuredSizeChanged$messageChannelSuffix',
         pigeonChannelCodec,
         binaryMessenger: binaryMessenger,
       );
@@ -5338,7 +5338,7 @@ abstract class NativeUiFlutterApi {
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.native_ui.NativeUiFlutterApi.onDiagnostic$messageChannelSuffix',
+        'dev.flutter.pigeon.native_ui_kit.NativeUiFlutterApi.onDiagnostic$messageChannelSuffix',
         pigeonChannelCodec,
         binaryMessenger: binaryMessenger,
       );

@@ -1,4 +1,4 @@
-group = "dev.nativeui.native_ui"
+group = "dev.nativeui.native_ui_kit"
 version = "0.1.0"
 
 buildscript {
@@ -29,7 +29,7 @@ plugins {
 apply(plugin = "org.jetbrains.kotlin.plugin.compose")
 
 android {
-    namespace = "dev.nativeui.native_ui"
+    namespace = "dev.nativeui.native_ui_kit"
 
     compileSdk = 37
 

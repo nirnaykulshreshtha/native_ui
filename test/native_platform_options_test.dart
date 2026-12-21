@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:native_ui/native_ui.dart';
-import 'package:native_ui/src/bridge/messages.g.dart';
-import 'package:native_ui/testing.dart';
+import 'package:native_ui_kit/native_ui_kit.dart';
+import 'package:native_ui_kit/src/bridge/messages.g.dart';
+import 'package:native_ui_kit/testing.dart';
 
 /// What reaches the native side for [child].
 Future<T> _props<T extends WireComponentProps>(

@@ -15,7 +15,7 @@ class MeasuredSizeCache {
   static const int _capacity = 256;
 
   static final Expando<MeasuredSizeCache> _caches = Expando<MeasuredSizeCache>(
-    'native_ui measured sizes',
+    'native_ui_kit measured sizes',
   );
 
   /// The cache of views rendered through [bridge].

@@ -5,7 +5,7 @@ const int kNativeUiProtocolMajor = 2;
 const int kNativeUiProtocolMinor = 0;
 
 /// Platform view registration identifier shared by every native component.
-const String kNativeUiViewType = 'dev.nativeui.native_ui/view';
+const String kNativeUiViewType = 'dev.nativeui.native_ui_kit/view';
 
 /// Maximum allowed label/accessibility text length accepted across the bridge.
 const int kNativeUiMaxTextLength = 16384;

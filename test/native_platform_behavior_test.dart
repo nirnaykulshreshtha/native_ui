@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:native_ui/native_ui.dart';
-import 'package:native_ui/testing.dart';
+import 'package:native_ui_kit/native_ui_kit.dart';
+import 'package:native_ui_kit/testing.dart';
 
 final _navigator = GlobalKey<NavigatorState>();
 

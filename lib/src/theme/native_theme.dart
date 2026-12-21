@@ -148,10 +148,10 @@ class NativeAndroidThemeData {
 }
 
 /// Combined cross-platform and platform-authentic theme configuration for
-/// `native_ui` widgets.
+/// `native_ui_kit` widgets.
 @immutable
 class NativeThemeData {
-  /// Creates theme defaults for `native_ui`.
+  /// Creates theme defaults for `native_ui_kit`.
   const NativeThemeData({
     this.brightness,
     this.accentColor,
@@ -204,7 +204,7 @@ class NativeThemeData {
 /// Standard Flutter [InheritedWidget] propagating [NativeThemeData] down the
 /// widget tree.
 class NativeTheme extends InheritedWidget {
-  /// Provides [data] to descendant `native_ui` widgets.
+  /// Provides [data] to descendant `native_ui_kit` widgets.
   const NativeTheme({super.key, required this.data, required super.child});
 
   /// Design system theme defaults for descendants.
