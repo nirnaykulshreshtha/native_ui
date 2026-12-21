@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - Fixed lists on iOS jumping and flickering while they scroll under the status bar or home indicator.
 - Android lists use Material 3 segmented list items, without disclosure chevrons; checkmark rows show radio buttons.
