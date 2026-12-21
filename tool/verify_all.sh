@@ -7,7 +7,7 @@ JAVA_HOME_DEFAULT="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Co
 
 echo "==> 1. Format & analyze native_ui_kit"
 cd "$ROOT_DIR"
-dart format --output=none --set-exit-if-changed lib test example
+dart format --output=none --set-exit-if-changed lib test tool example/lib example/test
 flutter analyze --fatal-infos
 
 echo "==> 2. Run native_ui_kit Dart tests"

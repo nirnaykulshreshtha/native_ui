@@ -249,6 +249,7 @@ team set, so the first build needs one.
   options for each platform.
 - [`doc/compatibility.md`](doc/compatibility.md): versions, OS gates, and what
   has been verified on which device.
+- [`doc/releasing.md`](doc/releasing.md): publishing a new version.
 - [`doc/accessibility.md`](doc/accessibility.md),
   [`doc/performance.md`](doc/performance.md),
   [`doc/troubleshooting.md`](doc/troubleshooting.md).
