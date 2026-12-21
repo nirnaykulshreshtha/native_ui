@@ -29,59 +29,59 @@ diagnostic, never a fake native view. See `doc/compatibility.md`.
 
 ## Screenshots
 
-The same screens from the example app, on an iPhone 14 Pro (iOS) and an Android 14 emulator. Each component is drawn by its platform's own toolkit, so the two sides differ on purpose. Status bars are cropped. Individual images are in [`doc/screenshots/ios`](doc/screenshots/ios) and [`doc/screenshots/android`](doc/screenshots/android).
+The same screens from the example app, on an iPhone 14 Pro (iOS) and an Android 14 emulator. Each component is drawn by its platform's own toolkit, so the two sides differ on purpose. Status bars are cropped. Individual images are in [`doc/screenshots/ios`](https://github.com/nirnaykulshreshtha/native_ui_kit/tree/main/doc/screenshots/ios) and [`doc/screenshots/android`](https://github.com/nirnaykulshreshtha/native_ui_kit/tree/main/doc/screenshots/android).
 
 ### Button
 
-![Button on iOS and Android](doc/screenshots/compare-button.png)
+![Button on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-button.png)
 
 ### Switch
 
-![Switch on iOS and Android](doc/screenshots/compare-switch.png)
+![Switch on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-switch.png)
 
 ### Slider
 
-![Slider on iOS and Android](doc/screenshots/compare-slider.png)
+![Slider on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-slider.png)
 
 ### List
 
-![List on iOS and Android](doc/screenshots/compare-list.png)
+![List on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-list.png)
 
 ### App Bar
 
-![App Bar on iOS and Android](doc/screenshots/compare-app_bar.png)
+![App Bar on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-app_bar.png)
 
 ### Scaffold
 
-![Scaffold on iOS and Android](doc/screenshots/compare-scaffold.png)
+![Scaffold on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-scaffold.png)
 
 ### Bottom Navigation
 
-![Bottom Navigation on iOS and Android](doc/screenshots/compare-navigation_bar.png)
+![Bottom Navigation on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-navigation_bar.png)
 
 ### Date Range Picker
 
-![Date Range Picker on iOS and Android](doc/screenshots/compare-date_range.png)
+![Date Range Picker on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-date_range.png)
 
 ### Chip
 
-![Chip on iOS and Android](doc/screenshots/compare-chip.png)
+![Chip on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-chip.png)
 
 ### Text Field
 
-![Text Field on iOS and Android](doc/screenshots/compare-text_field.png)
+![Text Field on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-text_field.png)
 
 ### Dialog
 
-![Dialog on iOS and Android](doc/screenshots/compare-o_dialog.png)
+![Dialog on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-o_dialog.png)
 
 ### Bottom Sheet
 
-![Bottom Sheet on iOS and Android](doc/screenshots/compare-o_sheet.png)
+![Bottom Sheet on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-o_sheet.png)
 
 ### Snackbar
 
-![Snackbar on iOS and Android](doc/screenshots/compare-o_snack.png)
+![Snackbar on iOS and Android](https://raw.githubusercontent.com/nirnaykulshreshtha/native_ui_kit/main/doc/screenshots/compare-o_snack.png)
 
 
 ## Install
