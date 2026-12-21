@@ -5,7 +5,9 @@
 - **Breaking:** properties that only one platform has moved into `ios:` and `android:` options, including every glass style and the wheel pickers. `NativeGlassContainer` draws no surface on Android. See `docs/adr/0004-platform-only-options.md`.
 - Fixed lists on iOS jumping and flickering while they scroll under the status bar or home indicator.
 - Android lists use Material 3 segmented list items, without disclosure chevrons; checkmark rows show radio buttons.
+- Android shows the dropdown menu for the wheel picker style, orders dialog buttons the Material way, and uses Material sheet handle and motion.
 - Large app bars on Android now collapse with the finger.
+- Lists inside bottom sheets drag the sheet down from their top, and tapping the iOS status bar scrolls to the top.
 - Fixed native views falling back to placeholders when the window had no size at launch.
 - Fixed the Android back gesture popping pages in hidden tabs or under a sheet.
 - Added icon, toggle, split, and floating action buttons, button groups, menus, and links.

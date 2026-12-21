@@ -75,7 +75,8 @@ class NativeScaffold extends StatefulWidget {
   State<NativeScaffold> createState() => _NativeScaffoldState();
 }
 
-class _NativeScaffoldState extends State<NativeScaffold> {
+class _NativeScaffoldState extends State<NativeScaffold>
+    with WidgetsBindingObserver {
   double _bottomBarHeight = 0;
   bool _scrolled = false;
   bool _toolbarHidden = false;
@@ -83,7 +84,34 @@ class _NativeScaffoldState extends State<NativeScaffold> {
   final ValueNotifier<double> _offset = ValueNotifier<double>(0);
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// iOS scrolls to the top when the status bar is tapped.
+  @override
+  void handleStatusBarTap() {
+    if (!TickerMode.valuesOf(context).enabled) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final controller = PrimaryScrollController.maybeOf(context);
+    if (controller == null || !controller.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.jumpTo(0);
+    } else {
+      unawaited(
+        controller.animateTo(
+          0,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _offset.dispose();
     super.dispose();
   }

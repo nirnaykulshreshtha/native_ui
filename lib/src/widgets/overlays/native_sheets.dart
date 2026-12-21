@@ -1,12 +1,20 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../bridge/messages.g.dart';
 import '../../catalog/capabilities.dart';
 import '../../platform/native_component.dart';
+import '../../theme/native_design_tokens.dart';
 import '../containers/native_surfaces.dart';
 import '../native_platform_options.dart';
+
+bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
+
+/// Material 3's emphasized decelerate and accelerate curves.
+const Cubic _materialEnter = Cubic(0.05, 0.7, 0.1, 1);
+const Cubic _materialExit = Cubic(0.3, 0, 0.8, 0.15);
 
 /// Native sheet background behind Flutter content.
 class _SheetSurface extends NativeComponentWidget {
@@ -116,8 +124,10 @@ class _SheetRoute<T> extends PopupRoute<T> {
           .animate(
             CurvedAnimation(
               parent: animation,
-              curve: Curves.easeOutCubic,
-              reverseCurve: Curves.easeInCubic,
+              curve: _isAndroid ? _materialEnter : Curves.easeOutCubic,
+              reverseCurve: _isAndroid
+                  ? _materialExit.flipped
+                  : Curves.easeInCubic,
             ),
           ),
       child: child,
@@ -180,6 +190,31 @@ class _SheetState extends State<_Sheet> {
     });
   }
 
+  /// Hands a downward drag to the sheet once a list inside is at its top.
+  bool _onScroll(ScrollNotification notification, double available) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    if (notification is OverscrollNotification && notification.overscroll < 0) {
+      final drag = notification.dragDetails;
+      if (drag != null) {
+        final delta = -notification.overscroll;
+        _update(
+          DragUpdateDetails(
+            globalPosition: drag.globalPosition,
+            delta: Offset(0, delta),
+            primaryDelta: delta,
+          ),
+          available,
+        );
+      }
+    } else if (notification is ScrollEndNotification && _dragging) {
+      _end(
+        notification.dragDetails?.primaryVelocity ?? 0,
+        context.size?.height ?? 400,
+      );
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -194,26 +229,25 @@ class _SheetState extends State<_Sheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (route.showDragHandle)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(0x668E8E93),
-                  borderRadius: BorderRadius.all(Radius.circular(3)),
-                ),
-                child: SizedBox(width: 36, height: 5),
-              ),
-            ),
-          ),
+        if (route.showDragHandle) const _DragHandle(),
         Flexible(
           fit: height == null ? FlexFit.loose : FlexFit.tight,
           child: MediaQuery.removePadding(
             context: context,
             removeTop: true,
             removeBottom: keyboard > 0,
-            child: Builder(builder: route.builder),
+            // Lists stop at their ends, so that pulling further moves the
+            // sheet, as both platforms' sheets do.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context).copyWith(
+                physics: const ClampingScrollPhysics(),
+                overscroll: false,
+              ),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) => _onScroll(n, available),
+                child: Builder(builder: route.builder),
+              ),
+            ),
           ),
         ),
       ],
@@ -253,6 +287,31 @@ class _SheetState extends State<_Sheet> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The platform's sheet handle: `BottomSheetDefaults.DragHandle` sizes on
+/// Android, the grabber on iOS.
+class _DragHandle extends StatelessWidget {
+  const _DragHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    final android = _isAndroid;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: android ? 22 : 10),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: android
+                ? NativeColors.of(context).secondaryLabel
+                : const Color(0x668E8E93),
+            borderRadius: const BorderRadius.all(Radius.circular(3)),
+          ),
+          child: SizedBox(width: android ? 32 : 36, height: android ? 4 : 5),
         ),
       ),
     );
@@ -344,7 +403,8 @@ class _PopoverRoute<T> extends PopupRoute<T> {
     if (MediaQuery.disableAnimationsOf(context)) return child;
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutBack,
+      // Material surfaces do not overshoot.
+      curve: _isAndroid ? _materialEnter : Curves.easeOutBack,
     );
     final size = MediaQuery.sizeOf(context);
     return FadeTransition(

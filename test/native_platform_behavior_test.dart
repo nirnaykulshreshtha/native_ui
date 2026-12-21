@@ -43,6 +43,38 @@ Future<void> _backGesture(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('a list inside a sheet drags the sheet down from its top', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(const SizedBox.expand()));
+    unawaited(
+      showNativeBottomSheet<void>(
+        context: _navigator.currentContext!,
+        builder: (_) => SizedBox(
+          height: 300,
+          child: ListView(
+            children: <Widget>[
+              for (var i = 0; i < 30; i++)
+                SizedBox(height: 40, child: Text('row $i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    // Scrolling the list leaves the sheet where it is.
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await _settle(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, 100));
+    await _settle(tester);
+    expect(find.byType(ListView), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 600));
+    await _settle(tester);
+    expect(find.byType(ListView), findsNothing);
+  }, variant: TargetPlatformVariant.mobile());
+
   testWidgets('the back gesture leaves hidden tabs and covered pages alone', (
     tester,
   ) async {
@@ -102,6 +134,38 @@ void main() {
     expect(tabs[1].currentState!.canPop(), isFalse);
     expect(tabs[0].currentState!.canPop(), isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('tapping the status bar scrolls to the top', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        PrimaryScrollController(
+          controller: controller,
+          child: NativeScaffold(
+            body: ListView(
+              primary: true,
+              children: <Widget>[
+                for (var i = 0; i < 60; i++)
+                  SizedBox(height: 40, child: Text('$i')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    controller.jumpTo(500);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.statusBar.name,
+      SystemChannels.statusBar.codec.encodeMethodCall(
+        const MethodCall('handleScrollToTop'),
+      ),
+      (_) {},
+    );
+    await _settle(tester);
+    expect(controller.offset, 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a zero sized window sends no zero bound to native', (
     tester,
