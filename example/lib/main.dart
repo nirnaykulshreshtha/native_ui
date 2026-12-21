@@ -65,11 +65,31 @@ class _NativeUiExampleAppState extends State<NativeUiExampleApp> {
       debugShowCheckedModeBanner: false,
       pageRouteBuilder: <T>(settings, builder) =>
           NativePageRoute<T>(settings: settings, builder: builder),
-      builder: (context, child) =>
-          Builder(builder: (context) => _scope(context, child)),
+      builder: (context, child) => ScrollConfiguration(
+        behavior: const _PlatformScrollBehavior(),
+        child: Builder(builder: (context) => _scope(context, child)),
+      ),
       home: const CatalogShell(),
     ),
   );
+}
+
+/// Android 12 and later stretch at the end of a list; `WidgetsApp` on its own
+/// still draws the older glow.
+class _PlatformScrollBehavior extends ScrollBehavior {
+  const _PlatformScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => getPlatform(context) == TargetPlatform.android
+      ? StretchingOverscrollIndicator(
+          axisDirection: details.direction,
+          child: child,
+        )
+      : child;
 }
 
 const List<({String title, NativeIconToken icon, Widget page})> _tabs = [
@@ -99,13 +119,36 @@ class _CatalogShellState extends State<CatalogShell> {
 
   void _select(int index) {
     if (index == _tab) {
-      _navigators[index].currentState?.popUntil((route) => route.isFirst);
+      _reselect(_navigators[index].currentState);
       return;
     }
     setState(() {
       _visited.add(index);
       _tab = index;
     });
+  }
+
+  /// Both platforms go back to the tab's first page, then to its top.
+  void _reselect(NavigatorState? navigator) {
+    if (navigator == null) return;
+    Route<dynamic>? top;
+    navigator.popUntil((route) {
+      top ??= route;
+      return true;
+    });
+    if (!(top?.isFirst ?? false)) {
+      navigator.popUntil((route) => route.isFirst);
+      return;
+    }
+    final page = (top! as ModalRoute<dynamic>).subtreeContext;
+    if (page == null) return;
+    final controller = PrimaryScrollController.maybeOf(page);
+    if (controller == null || !controller.hasClients) return;
+    controller.animateTo(
+      0,
+      duration: NativeMotion.medium,
+      curve: NativeMotion.standard,
+    );
   }
 
   Widget _buildTab(int index) {
