@@ -9,6 +9,11 @@ final class SelfSizingTableView: UITableView {
   var onHeightChanged: (() -> Void)?
   private var measuring = false
 
+  /// Flutter places this view and already keeps it clear of the system bars.
+  /// UIKit would still inset a table that scrolls under one, which changes its
+  /// height and moves its rows on every frame.
+  override var safeAreaInsets: UIEdgeInsets { .zero }
+
   override var contentSize: CGSize {
     didSet {
       guard abs(oldValue.height - contentSize.height) >= 0.5 else { return }
@@ -174,6 +179,8 @@ struct NativeListSectionView: UIViewRepresentable {
     table.tableHeaderView = UIView(frame: hairline)
     table.tableFooterView = UIView(frame: hairline)
     table.contentInsetAdjustmentBehavior = .never
+    table.insetsLayoutMarginsFromSafeArea = false
+    table.insetsContentViewsToSafeArea = false
     table.rowHeight = UITableView.automaticDimension
     table.estimatedRowHeight = 52
     return table

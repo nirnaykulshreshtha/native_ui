@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed lists on iOS jumping and flickering while they scroll under the status bar or home indicator.
 - Added icon, toggle, split, and floating action buttons, button groups, menus, and links.
 - Added text fields, search bar, and text editor.
 - Added switch, checkbox, radio group, segmented control, pickers, sliders, stepper, date and time pickers, and chips.
