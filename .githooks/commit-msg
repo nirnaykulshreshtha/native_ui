@@ -1,0 +1,8 @@
+#!/bin/sh
+# Removes AI attribution from commit messages, so that no assistant is listed as
+# a contributor. Enable once per clone: git config core.hooksPath .githooks
+msg="$1"
+tmp="$(mktemp)" || exit 1
+grep -viE '^co-authored-by:.*(claude|anthropic)|generated with \[?claude code' "$msg" > "$tmp"
+git stripspace < "$tmp" > "$msg"
+rm -f "$tmp"

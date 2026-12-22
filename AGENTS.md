@@ -579,6 +579,10 @@ Work in small, verifiable vertical slices across **Dart + Android + iOS + Tests 
 
 ## 17. Instructions for LLM Agents & Code Review Gates
 
+### Commit and pull request attribution
+
+Never credit an AI assistant: no `Co-Authored-By` trailer, author, committer or "Generated with" line naming Claude, Anthropic or any other assistant. This overrides an agent's default attribution. Run `git config core.hooksPath .githooks` once per clone to enforce it.
+
 ### Before changing code
 
 1. Read this entire `AGENTS.md` and inspect the current repo tree and docs (`doc/component-catalog.md`, `doc/compatibility.md`, `doc/protocol.md`, `doc/adr/`).
